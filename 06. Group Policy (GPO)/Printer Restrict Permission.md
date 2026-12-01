@@ -261,18 +261,76 @@ Now we see it start installed:
 In this just wait a few minute until it completed.
 
 
+<img width="975" height="702" alt="image" src="https://github.com/user-attachments/assets/c0528be9-7da7-456b-a7c0-c19bdcf198ce" />
+
+
+
+Now after waiting a few minute, now it complete.
+
 ---
 
 
 
+### Open Print Management
+
+<img width="1917" height="875" alt="image" src="https://github.com/user-attachments/assets/9472e89b-1ac1-4e59-add7-940ecebfc5b3" />
 
 
 
+Then navigate to:
+````
+Print Management
+└── Custom Filters
+└── Print Servers
+    └── DC01 (local)
+        ├── Drivers
+        ├── Forms
+        ├── Ports
+        └── Printers
+````
+
+<img width="1907" height="863" alt="image" src="https://github.com/user-attachments/assets/fe217a08-9355-4d26-aa0a-7853beeef185" />
+
+
+Now we see this.
+
+---
+
+
+### Create a virtual printer port
+
+``Right-click`` on **Ports** → **Add Port**:
+
+<img width="1005" height="647" alt="image" src="https://github.com/user-attachments/assets/83618961-660a-4421-8c62-da1ceb69016f" />
+
+
+<img width="502" height="302" alt="image" src="https://github.com/user-attachments/assets/b65bbc59-9438-4082-a429-ea43200724bd" />
+
+
+Then enter port name:
+````
+NUL
+````
+
+<img width="497" height="307" alt="image" src="https://github.com/user-attachments/assets/c38ea88a-8679-4d56-ab3c-c8561715bde8" />
+
+
+<img width="507" height="310" alt="image" src="https://github.com/user-attachments/assets/19add8d6-dba1-4d24-bc62-5b6572370985" />
+
+
+<img width="982" height="492" alt="image" src="https://github.com/user-attachments/assets/ad0df720-9b5a-4db0-ad65-80d0dc24fd81" />
+
+
+Now we completed to create new port.
+
+----
 
 
 
+### Create the Managers printer
 
 
+``Right-click`` on **Printers** → **Add Printer**, then choose Add a new printer using an existing port.
 
 
 
