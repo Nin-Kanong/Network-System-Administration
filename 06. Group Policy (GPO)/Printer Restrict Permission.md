@@ -779,6 +779,168 @@ Now we completed to configure.
 
 
 
+## Part 6: Test from Windows 11 CLIENT01
+
+### Test using manager account
+
+So in this we will test with user that have level manager to test printer.
+
+So in this I test with my user **v.marcelo**, also my user credentials is:
+
+| Field | Value |
+| :--- | :--- |
+| **Username** | ``v.marcelo@netlab.com`` |
+| **Password** | ``@M4rc310`` |
+
+<img width="1917" height="945" alt="image" src="https://github.com/user-attachments/assets/5678a6f2-5a30-40a2-8547-d2cf1caac0b3" />
+
+
+After login open **File Explorer**, then search:
+````
+\\DC01
+````
+
+<img width="1917" height="810" alt="image" src="https://github.com/user-attachments/assets/de2988fc-74d7-4dec-8b9f-830cb6e67350" />
+
+
+<img width="1907" height="750" alt="image" src="https://github.com/user-attachments/assets/fbd659c2-dfa1-4ffd-ac23-9d0c349c607f" />
+
+
+Now we see 2 share printer.
+
+
+Then click on **PRN_MNAGERS**, then enter admin credentials:
+
+<img width="465" height="552" alt="image" src="https://github.com/user-attachments/assets/8131c59b-2fd8-450e-a6b9-1a50201ae8a0" />
+
+
+<img width="1912" height="891" alt="image" src="https://github.com/user-attachments/assets/5970dc4f-9b19-46e2-b3d1-0066946ab3e2" />
+
+
+<img width="697" height="446" alt="image" src="https://github.com/user-attachments/assets/7c942208-7476-4741-b96e-ae63a2b75471" />
+
+
+Now it start show.
+
+
+Then test print, in this open **Notepad** by just press `Ctrl + S` enter:
+````
+notepad
+````
+Then enter.
+
+After open **Notepad** enter:
+````
+NetLab Company
+IT Department
+User: Vieira Marcelo
+Position: IT Manager
+Printer Permission Test
+````
+
+<img width="1430" height="642" alt="image" src="https://github.com/user-attachments/assets/ebe2a8c1-f0f8-483b-b02c-563e084d3918" />
+
+
+Press ``Ctrl + P``, select **PRN_MANAGERS**, and click **Print**:
+
+<img width="847" height="737" alt="image" src="https://github.com/user-attachments/assets/4101114d-f0ba-406a-8144-5ff745c3bff6" />
+
+
+Then it will silent, cause it started printing on machine print.
+
+
+Now we got successful to test with **Manager** printer.
+
+
+
+-----
+
+
+
+### Test with normal employees
+
+In this login to our normal employee for test.
+
+
+So in this I test with my user `c.ronaldo`, in this my credentials is:
+
+| Field | Value |
+| :--- | :--- |
+| **Username** | ``c.ronaldo@netlab.com`` |
+| **Password** | ``@R0n41d0`` |
+
+<img width="1910" height="922" alt="image" src="https://github.com/user-attachments/assets/00bbd8d7-dd44-49d9-a3c6-24c8bfba791a" />
+
+
+Then after start login, open **File Explorer**, then enter:
+````
+\\DC01
+````
+
+<img width="1662" height="652" alt="image" src="https://github.com/user-attachments/assets/b7943ada-a14e-4426-bd9e-bf6e9ab95bcb" />
+
+
+<img width="1916" height="855" alt="image" src="https://github.com/user-attachments/assets/5b0bf747-0ffa-48fb-b254-38ae0b3e8aeb" />
+
+
+Now we seee 2 printer.
+
+
+Then test print, in this open **Notepad** by just press `Ctrl + S` enter:
+````
+notepad
+````
+Then enter.
+
+After notepad open then in this we can test anything:
+
+<img width="1428" height="632" alt="image" src="https://github.com/user-attachments/assets/600dc773-e689-4084-b347-3dcfb28cb8d7" />
+
+
+Press ``Ctrl + P`` click **Print**:
+
+<img width="1438" height="670" alt="image" src="https://github.com/user-attachments/assets/7576d6ad-9b41-4511-a20b-9a2a577547b4" />
+
+
+Now in this we can print, cause it just time only `09:03 AM`:
+
+<img width="1917" height="947" alt="image" src="https://github.com/user-attachments/assets/6bb880fc-1f65-46e1-97a1-c0c0657d1543" />
+
+
+
+Then click save it will start printing.
+
+
+
+----
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
