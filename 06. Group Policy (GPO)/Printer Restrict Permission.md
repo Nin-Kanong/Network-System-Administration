@@ -161,6 +161,129 @@ Here is the list of employees formatted as a table for your convenience:
 
 <img width="400" height="461" alt="image" src="https://github.com/user-attachments/assets/081d741a-d9bb-4f6b-86fd-f9d4deaee60a" />
 
+---
+
+
+### Configure nested security groups
+
+#### DL_Print_Managers
+
+``Right-click`` **DL_Print_Managers** → **Properties** → **Members** → **Add**, then enter:
+````
+GG_Management
+````
+
+<img width="952" height="681" alt="image" src="https://github.com/user-attachments/assets/536bf777-b61b-42c2-b4e6-eed28ee6c908" />
+
+
+
+
+<img width="401" height="455" alt="image" src="https://github.com/user-attachments/assets/6a5141ef-752d-4355-8238-19640106a68c" />
+
+
+<img width="457" height="241" alt="image" src="https://github.com/user-attachments/assets/1bd52539-ffa2-49d6-a083-e2bea077a7ae" />
+
+
+<img width="397" height="457" alt="image" src="https://github.com/user-attachments/assets/8b37e604-3c65-46ab-a97b-31a21e9e8833" />
+
+
+---
+
+
+#### DL_Print_Employees
+
+``Right-click`` **DL_Print_Employees** → **Properties** → **Members** → **Add**, then enter:
+````
+GG_Print_Employees
+````
+
+<img width="956" height="567" alt="image" src="https://github.com/user-attachments/assets/a7739679-6012-4c9f-a02d-781bf51845c7" />
+
+
+
+<img width="401" height="447" alt="image" src="https://github.com/user-attachments/assets/1c8e2032-62c9-40c0-8533-500fec63cdce" />
+
+
+<img width="457" height="256" alt="image" src="https://github.com/user-attachments/assets/251c8303-a20a-42f8-941e-ff3dbe0ea756" />
+
+
+<img width="405" height="455" alt="image" src="https://github.com/user-attachments/assets/7190a2b9-08ca-4f20-b226-3579cd423ce6" />
+
+
+----
+
+
+
+## Part 2 — Install and configure Print Server
+
+### Install Print and Document Services
+
+Click on **Add Roles and Features**:
+
+<img width="1917" height="871" alt="image" src="https://github.com/user-attachments/assets/e8e201a3-5ead-4012-8f59-45907e5b3517" />
+
+
+<img width="982" height="696" alt="image" src="https://github.com/user-attachments/assets/a3f97c66-499d-4072-85d7-9cc5acca9d55" />
+
+
+<img width="967" height="697" alt="image" src="https://github.com/user-attachments/assets/09c132b9-085d-4e22-bff8-d1ecd4afcfb8" />
+
+
+<img width="970" height="695" alt="image" src="https://github.com/user-attachments/assets/8da366fe-3eea-4f66-acd6-68f55758f4b8" />
+
+
+<img width="977" height="701" alt="image" src="https://github.com/user-attachments/assets/4172c343-baea-4467-b8d7-423dfef88e2a" />
+
+
+<img width="517" height="541" alt="image" src="https://github.com/user-attachments/assets/7018724e-8a9f-4f00-8975-32f20b3a8aee" />
+
+
+<img width="977" height="696" alt="image" src="https://github.com/user-attachments/assets/ab00ac23-c4ad-4689-b575-2d445f992498" />
+
+
+<img width="987" height="697" alt="image" src="https://github.com/user-attachments/assets/04c4959f-3c25-4a31-b2c3-41150995947a" />
+
+
+<img width="972" height="696" alt="image" src="https://github.com/user-attachments/assets/ca0e9a38-84ea-4ead-93e1-8112256e7ffb" />
+
+
+<img width="977" height="702" alt="image" src="https://github.com/user-attachments/assets/f16b93a9-3833-4ce7-b273-315f73d03ed8" />
+
+
+<img width="972" height="692" alt="image" src="https://github.com/user-attachments/assets/240a5f13-05e2-45fb-9e7a-69f966ff2499" />
+
+
+Now we see it start installed:
+
+<img width="975" height="695" alt="image" src="https://github.com/user-attachments/assets/8eb0dab1-e26a-49e6-87b4-6e6a72e412c5" />
+
+
+In this just wait a few minute until it completed.
+
+
+---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
