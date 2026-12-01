@@ -330,13 +330,452 @@ Now we completed to create new port.
 ### Create the Managers printer
 
 
-``Right-click`` on **Printers** → **Add Printer**, then choose Add a new printer using an existing port.
+``Right-click`` on **Printers** → **Add Printer**:
+
+<img width="757" height="636" alt="image" src="https://github.com/user-attachments/assets/7c63cebf-948c-422d-b902-2e78639c5765" />
+
+
+Then choose **Add a new printer using an existing port**, then configure:
+
+<img width="722" height="580" alt="image" src="https://github.com/user-attachments/assets/3f5bffff-0d2b-489a-bc39-07afd726ddc6" />
+
+
+
+> **Note**: In this choose our port that we was created.
+
+<img width="712" height="571" alt="image" src="https://github.com/user-attachments/assets/43e7c05c-1c28-4513-af61-480bbb052200" />
+
+
+<img width="720" height="577" alt="image" src="https://github.com/user-attachments/assets/01aa9286-6ec3-44e2-aa23-c4041c468d37" />
+
+
+
+<img width="717" height="572" alt="image" src="https://github.com/user-attachments/assets/23cb5b07-ca6b-4060-9c96-31f324f811cd" />
+
+
+
+Then config it:
+
+| Field | Value |
+| :--- | :--- |
+| **Printer name** | ``PRN_MANAGERS`` |
+| **Share this printer** | Enabled (Checked) |
+| **Share name** | ``PRN_MANAGERS`` |
+| **Location** | ``NetLab Company`` |
+| **Comment** | ``Unrestricted printing for managers`` |
+
+
+<img width="717" height="572" alt="image" src="https://github.com/user-attachments/assets/8cdccf5a-d32b-4cf3-aeb5-1d22d50427ad" />
+
+
+
+<img width="721" height="577" alt="image" src="https://github.com/user-attachments/assets/00b65dee-5d9e-4f91-87b6-e291de80fbc3" />
+
+
+
+<img width="720" height="576" alt="image" src="https://github.com/user-attachments/assets/78b20759-0bc2-4b7e-a96e-a697bea155ce" />
+
+
+> **Note**: In this we can uncheck it.
+
+Now we finished.
+
+
+---
+
+### Create the Employees printer
+
+
+Then repeat it like above.
+
+<img width="721" height="577" alt="image" src="https://github.com/user-attachments/assets/be05dbb2-70cb-47bd-bbce-f004492bc7e1" />
+
+
+<img width="725" height="585" alt="image" src="https://github.com/user-attachments/assets/ac87d9b0-5465-4da0-ba97-aba98caa4bfe" />
+
+
+
+<img width="712" height="581" alt="image" src="https://github.com/user-attachments/assets/9eec1b9f-974a-485c-8e31-fafaa934dbd7" />
+
+
+Then config it:
+
+| Field | Value |
+| :--- | :--- |
+| **Printer name** | ``PRN_EMPLOYEES`` |
+| **Share this printer** | Enabled (Checked) |
+| **Share name** | ``PRN_EMPLOYEES`` |
+| **Location** | ``NetLab Company`` |
+| **Comment** | ``Restricted printing for employees`` |
+
+<img width="712" height="580" alt="image" src="https://github.com/user-attachments/assets/a9c40b58-d3de-4c12-a72a-057624542c0d" />
+
+
+<img width="721" height="577" alt="image" src="https://github.com/user-attachments/assets/db0df22d-38f1-4794-8a91-44363a9b4a27" />
+
+
+<img width="727" height="582" alt="image" src="https://github.com/user-attachments/assets/e207e9a9-4867-47e3-90e7-06d1e72375ce" />
+
+
+> **Note**: In this we can uncheck it.
+
+
+Now we completed.
+
+
+
+----
+
+
+
+
+
+## Part 3: Restrict printer security permissions
+
+
+### Configure PRN_MANAGERS permissions
+
+Navigate to: 
+
+````
+Print Management
+└── Print Servers
+    └── DC01
+        └── Printers
+````
+
+Then ``Right-click`` on **PRN_MANAGERS** → **Properties** → **Security**:
+
+<img width="1917" height="855" alt="image" src="https://github.com/user-attachments/assets/2bd553e0-db6d-4ecb-9f71-fbf1b763223b" />
+
+
+<img width="575" height="697" alt="image" src="https://github.com/user-attachments/assets/4139b41c-b260-4c0b-82d2-f972537068a8" />
+
+
+Then add group:
+
+<img width="577" height="696" alt="image" src="https://github.com/user-attachments/assets/7be4a81e-07f0-494f-9ae2-cbd7fa38a795" />
+
+
+Then add:
+````
+DL_Print_Managers
+````
+Click **Check Names** → **OK**:
+
+<img width="567" height="317" alt="image" src="https://github.com/user-attachments/assets/8b4a2ec9-6012-43db-b03b-b73042c60bb1" />
+
+
+<img width="577" height="697" alt="image" src="https://github.com/user-attachments/assets/ffd8baed-5432-41b3-a495-b5d1da29fa08" />
+
+
+Now we completed to config only the authorized managers and required administrative accounts should have access to this printer.
+
+
+---
+
+
+### Configure PRN_EMPLOYEES permissions
+
+``Right-click`` **PRN_EMPLOYEES** → **Properties** → **Security**:
+
+<img width="1917" height="887" alt="image" src="https://github.com/user-attachments/assets/975446a8-8d77-4927-9a55-3ae95a45f1f3" />
+
+
+<img width="571" height="696" alt="image" src="https://github.com/user-attachments/assets/131650e2-51df-4924-9920-b120b3c9f737" />
+
+
+<img width="575" height="692" alt="image" src="https://github.com/user-attachments/assets/089ac3c4-18f2-47d0-8e23-14725d266cff" />
+
+
+Then add:
+````
+DL_Print_Employees
+````
+Click **Check Names** → **OK**:
+
+<img width="575" height="687" alt="image" src="https://github.com/user-attachments/assets/442fcb14-ac9f-47a0-9d0d-99a21c5fac00" />
+
+
+<img width="576" height="692" alt="image" src="https://github.com/user-attachments/assets/4b36ea05-9b58-4660-9069-2b241bbb926a" />
+
+
+Now we completed to restricted normal employee.
+
+
+---
+
+
+## Part 4: Restrict printing time
+
+### Configure Managers to print 24/7
+
+``Right-click`` on **PRN_MANAGERS** → **Properties** → **Advanced**:
+
+<img width="1917" height="870" alt="image" src="https://github.com/user-attachments/assets/453e1940-3f41-4e17-87a9-6240c4eea85c" />
+
+
+Then config:
+
+| Setting | Selection / Value |
+| :--- | :--- |
+| **Availability** | 🔘 **Always available** |
+| **Priority** | `99` |
+| **Spool print documents so program finishes printing faster** | 🔘 **Start printing immediately** |
+| **Print directly to the printer** | ⚪ (Unchecked / Not selected) |
+
+
+<img width="580" height="695" alt="image" src="https://github.com/user-attachments/assets/5e1868b5-253f-4789-a075-1b7e7c484565" />
+
+
+Now we completed to config manager.
+
+---
+
+
+### Configure employees to stop printing at 6:30 PM
+
+``Right-click`` on **PRN_EMPLOYEES** → **Properties** → **Advanced**:
+
+<img width="1911" height="875" alt="image" src="https://github.com/user-attachments/assets/d260673e-2b5b-4363-8344-94866fa87cf3" />
+
+
+
+Then config it:
+
+| Setting | Configuration | Explanation |
+| :--- | :--- | :--- |
+| **Availability** | ⚪ Available from | Restricted access. |
+| **Start time** | ``8:00 AM`` | Printer only works during business hours. |
+| **End time** | ``6:30 PM`` | Printer stops working at 6:30 PM. |
+| **Priority** | ``1`` | Standard priority (lower than the manager's priority of 99). |
+| **Spool print documents** | 🔘 Spool print documents so program finishes printing faster | Spools the document before sending it to the printer. |
+| **Spooling option** | 🔘 **Start printing after last page is spooled** | Forces the printer to wait until the entire job is received before printing. |
+| **Direct printing** | ⚪ Print directly to the printer | **Leave Unchecked.** |
+
+
+<img width="576" height="686" alt="image" src="https://github.com/user-attachments/assets/a222bb74-e78c-4fe3-9689-759e23133f41" />
+
+
+
+Now we completed to config restricted.
+
+
+
+---
+
+
+
+
+## Part 5: Restrict weekend printing
+
+### Create the Stop Printing scheduled task
+
+Open **Server Manager** → **Tools** → **Task Scheduler**:
+
+<img width="1917" height="880" alt="image" src="https://github.com/user-attachments/assets/9b98d588-2c63-4f33-86e1-8cd7d5a9a52a" />
+
+
+Thhen select **Task Scheduler Library** -> **Create Task**:
+
+<img width="1917" height="862" alt="image" src="https://github.com/user-attachments/assets/1e3e0e94-35f3-40d0-9830-c160ca74ae70" />
+
+
+#### General tab
+
+| Setting | Value |
+| :--- | :--- |
+| **Name** | ``Stop_Employee_Printing`` |
+| **Description** | ``Restrict employee printing after working hours`` |
+| **User account** | ``SYSTEM`` |
+| **Run with highest privileges** | Checked |
+
+
+<img width="782" height="596" alt="image" src="https://github.com/user-attachments/assets/2fb02690-bde0-45f5-9e3b-f1855c269217" />
+
+
+<img width="567" height="312" alt="image" src="https://github.com/user-attachments/assets/acb163f3-63e5-4f53-8613-de17d6fd046d" />
+
+
+<img width="787" height="600" alt="image" src="https://github.com/user-attachments/assets/f196bbff-b71c-4936-a477-c79c089cdf3a" />
+
+
+<img width="782" height="597" alt="image" src="https://github.com/user-attachments/assets/f936805d-9003-4520-bb06-5e25e72fcde9" />
+
+
+#### Triggers tab
+
+
+<img width="787" height="597" alt="image" src="https://github.com/user-attachments/assets/391c56be-7303-4f29-95c2-2f01e2582594" />
+
+
+| Field | Current Value (Incorrect) | Correct Value to Set |
+| :--- | :--- | :--- |
+| **Begin the task** | On a schedule | On a schedule |
+| **Schedule Type** | 🔘 Weekly | 🔘 **Daily** |
+| **Start time** | ``6:30:00 PM`` | ``6:30:00 PM`` |
+| **Recur every** | 1 week on (Mon-Fri checked) | *(Disappears when Daily is selected)* |
+| **Enabled** | Checked | Checked |
+
+
+<img width="737" height="642" alt="image" src="https://github.com/user-attachments/assets/c4b4da01-7127-4d89-85e5-3dce627fb55a" />
+
+
+<img width="775" height="595" alt="image" src="https://github.com/user-attachments/assets/4de92782-89c0-4c1d-9689-19c51b50762b" />
+
+
+Now we completed to configure.
+
+
+
+#### Actions tab
+
+Click **New** → **Start a program**:
+
+<img width="786" height="591" alt="image" src="https://github.com/user-attachments/assets/79f66128-5112-4e57-a584-28231e7ac389" />
+
+
+Program/script:
+````
+C:\Windows\System32\cscript.exe
+````
+
+Then **Add arguments**:
+````
+//NoLogo "C:\Windows\System32\Printing_Admin_Scripts\en-US\prnqctl.vbs" -z -p "PRN_EMPLOYEES"
+````
+
+<img width="561" height="617" alt="image" src="https://github.com/user-attachments/assets/85231cfd-0cf4-4d78-b259-087d09fbddd2" />
+
+
+
+---
+
+#### Conditions tab
+
+Configure:
+
+| Section | Setting | Status |
+| :--- | :--- | :--- |
+| **Idle** | Start the task only if the computer is idle for | ⬜ Unchecked |
+| **Power** | Start the task only if the computer is on AC power | ⬜ **Unchecked** (Change this) |
+| **Power** | Stop if the computer switches to battery power | ⬜ **Unchecked** (Change this) |
+| **Power** | Wake the computer to run this task | ⬜ Unchecked |
+| **Network** | Start only if the following network connection is available | ⬜ Unchecked |
+
+
+<img width="790" height="597" alt="image" src="https://github.com/user-attachments/assets/a760280a-ade3-41ee-b89b-d500361726e2" />
+
+
+
+
+#### Settings tab
+
+Configure:
+
+Based on the specific settings shown in your image, here is the configuration formatted as a table:
+
+| Setting | Status / Value |
+| :--- | :--- |
+| **Allow task to be run on demand** | ✅ Checked |
+| **Run task as soon as possible after a scheduled start is missed** | ⬜ Unchecked |
+| **If the task fails, restart every** | ✅ Checked |
+| ↳ Restart every | `1 minute` |
+| ↳ Attempt to restart up to | `3 times` |
+| **Stop the task if it runs longer than** | ✅ Checked |
+| ↳ Time limit | `5 minutes` |
+| **If the running task does not end when requested, force it to stop** | ✅ Checked |
+| **If the task is not scheduled to run again, delete it after** | ⬜ Unchecked |
+| **If the task is already running, then the following rule applies** | `Do not start a new instance` |
+
+<img width="787" height="602" alt="image" src="https://github.com/user-attachments/assets/1a4a923c-a4e1-47f3-bd5b-38a4d3ed04f0" />
+
+
+In this after we completed to configure all just click on **Ok**.
+
+
+----
+
+### Create the Start Printing scheduled task
+
+In this repeat the same process to create another task:
+
+
+<img width="1917" height="846" alt="image" src="https://github.com/user-attachments/assets/ed4e76cd-0a71-4ce3-ac42-ff5591ec0aed" />
+
+
+#### General Tab
+
+| Setting | Value |
+| :--- | :--- |
+| **Name** | ``Start_Employee_Printing`` |
+| **User account** | ``SYSTEM`` |
+| **Run with highest privileges** | ``Checked`` |
+
+
+<img width="790" height="597" alt="image" src="https://github.com/user-attachments/assets/f7884a87-57a9-436c-ae8e-46ac6462e6f3" />
+
+
+<img width="565" height="317" alt="image" src="https://github.com/user-attachments/assets/ab8942c9-1a93-4881-b2b1-0828ffaf7f0c" />
+
+
+<img width="782" height="602" alt="image" src="https://github.com/user-attachments/assets/63f99fb0-7f4c-471b-8985-d88e40bd54c3" />
+
+
+#### Triggers 
+
+
+<img width="791" height="597" alt="image" src="https://github.com/user-attachments/assets/00656a8b-7db7-488d-b4a2-359ba4a2094a" />
+
+
+<img width="742" height="646" alt="image" src="https://github.com/user-attachments/assets/33319474-ed71-45fc-914b-e73bba4d4e39" />
+
+
+<img width="737" height="642" alt="image" src="https://github.com/user-attachments/assets/334c5911-c56a-42aa-b563-42e6b98315d8" />
 
 
 
 
 
 
+#### Actions Tab
+
+<img width="790" height="600" alt="image" src="https://github.com/user-attachments/assets/241caa15-a66d-4415-b791-6b01bdc442d1" />
+
+
+
+Program/script:
+````
+C:\Windows\System32\cscript.exe
+````
+
+Add arguments:
+````
+//NoLogo "C:\Windows\System32\Printing_Admin_Scripts\en-US\prnqctl.vbs" -m -p "PRN_EMPLOYEES"
+````
+
+
+<img width="561" height="617" alt="image" src="https://github.com/user-attachments/assets/8f1cad44-ce41-441c-a2cc-42f677769ddb" />
+
+
+
+#### Conditions Tab
+
+<img width="782" height="595" alt="image" src="https://github.com/user-attachments/assets/29cba54c-2dcc-47d4-bf59-7cca75308a98" />
+
+
+
+#### Settings 
+
+
+<img width="796" height="596" alt="image" src="https://github.com/user-attachments/assets/216a5c9e-37bb-4b43-bf8e-0af58c389893" />
+
+
+Now we completed to configure.
+
+
+
+----
 
 
 
