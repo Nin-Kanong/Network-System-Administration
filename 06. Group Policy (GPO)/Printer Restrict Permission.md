@@ -1,4 +1,4 @@
-
+<h1 align="center"> Printer Restrict Permission.md </h1>
 
 
 
@@ -19,13 +19,13 @@
 | | Raphael Varane | HR Supervisor | Restricted |
 | | Pe Pe | HR Staff | Restricted |
 | **IT** | Vieira Marcelo | IT Manager — confirmed | 24/7 |
-| | Cristiano Ronaldo | IT Specialist | Restricted |
+| | Cristiano Ronaldo | GOAT of Football | Restricted |
 | | Gareth Bale | IT Support | *(Not specified)* |
 
 
 
 
-<img width="119" height="150" alt="download" src="https://github.com/user-attachments/assets/cc45057e-3b18-4624-a45f-05bd0745ca16" />
+<img width="1024" height="550" alt="download" src="https://github.com/user-attachments/assets/cc45057e-3b18-4624-a45f-05bd0745ca16" />
 
 
 
@@ -483,94 +483,13 @@ Now we see this just click on **Apply** -> **OK**.
 
 
 
----
-
-
-### save the allowed configuration
-
-
-Verify that both ``DL_Print_Managers`` and ``DL_Print_Employees`` have Allow Print permission.
-
-Then open **Command Prompt** as **Administrator**, then run:
-````cmd
-rundll32 printui.dll,PrintUIEntry /Ss /n "PRN_COMPANY" /a "C:\PrinterSecurity\Allow_Employees.dat" s
-````
-
-<img width="1542" height="87" alt="image" src="https://github.com/user-attachments/assets/be14b2f7-5a8b-4901-9050-f457821b2acb" />
-
-
-
-Then verify it:
-````cmd
-dir C:\PrinterSecurity
-````
-<img width="787" height="325" alt="image" src="https://github.com/user-attachments/assets/c410d356-8f44-439a-8ca0-30aacbf601e4" />
-
-
-Now we see file `Allow_Employees.dat`.
-
-
----
-
-
-
-### Configure restricted employee permissions
-
-Then return to **Print Management** → `Right-Click` on **PRN_COMPANY** → **Properties** → **Security**, then select:
-````
-DL_Print_Employees
-````
-
-<img width="1917" height="705" alt="image" src="https://github.com/user-attachments/assets/dd8cbea8-ad8f-4856-bc20-4b877eb4b8ae" />
-
-
-<img width="571" height="691" alt="image" src="https://github.com/user-attachments/assets/a9e77b28-2c6d-487e-b574-84c073087482" />
-
-
-<img width="567" height="691" alt="image" src="https://github.com/user-attachments/assets/52e1e0e7-3dcb-4d1d-ad65-2d7e55576748" />
-
-
-
-Then open **Command Prompt** as **Administrator** and run:
-````cmd
-rundll32 printui.dll,PrintUIEntry /Ss /n "PRN_COMPANY" /a "C:\PrinterSecurity\Restrict_Employees.dat" s
-````
-<img width="1570" height="141" alt="image" src="https://github.com/user-attachments/assets/7298cdd4-619d-4579-bea7-4c6bb4582866" />
-
-
-
----
-
-
-
-### Test both configurations manually
-To allow employees:
-````cmd
-rundll32 printui.dll,PrintUIEntry /Sr /n "PRN_COMPANY" /a "C:\PrinterSecurity\Allow_Employees.dat" s
-````
-<img width="1820" height="477" alt="image" src="https://github.com/user-attachments/assets/6818b51d-3563-4b65-9b5c-5f6231a48ae8" />
-
-
-Now it see this but it normal.
-
-
-To restrict employees:
-````cmd
-rundll32 printui.dll,PrintUIEntry /Sr /n "PRN_COMPANY" /a "C:\PrinterSecurity\Restrict_Employees.dat" s
-````
-
-<img width="1572" height="165" alt="image" src="https://github.com/user-attachments/assets/039490e8-599d-4d6c-824e-69d4331d1a79" />
-
-
-
-----
 
 
 
 ## Part 5: Create automatic printing restriction script
 
 
-### Create the script using Notepad**
+#### Create the script using Notepad**
 
 Instead of creating independent Allow and Deny tasks, we will create a single script that checks:
 - Is today Monday through Friday?
@@ -595,422 +514,330 @@ flowchart TD
 ````
 
 In this first open **Notepad** as **Administrator**, then past:
-````
+````vbs
 Option Explicit
 
-Dim shell, fso
-Dim currentTime, dayNumber, minutes
-Dim configFile, command, result
+Const BASE = "C:\PrinterSecurity\"
+Const PRINTER_NAME = "PRN_COMPANY"
 
-Set shell = CreateObject("WScript.Shell")
+Dim svc, helper, fso
+Dim printers, item, printer
+Dim mode, currentTime, dayNumber, minutes
+Dim configFile, target, currentAcl
+Dim file, desired, rc
+
 Set fso = CreateObject("Scripting.FileSystemObject")
 
-currentTime = Now
-dayNumber = Weekday(currentTime, vbMonday)
+Set svc = GetObject( _
+    "winmgmts:{impersonationLevel=impersonate}!\\.\root\cimv2")
 
-minutes = Hour(currentTime) * 60 + Minute(currentTime)
+Set helper = svc.Get("Win32_SecurityDescriptorHelper")
 
-If dayNumber <= 5 And minutes >= 480 And minutes < 1110 Then
+Set printers = svc.ExecQuery( _
+    "SELECT * FROM Win32_Printer WHERE Name = '" & _
+    PRINTER_NAME & "'")
 
-    configFile = "C:\PrinterSecurity\Allow_Employees.dat"
+Set printer = Nothing
 
-Else
+For Each item In printers
+    Set printer = item
+    Exit For
+Next
 
-    configFile = "C:\PrinterSecurity\Restrict_Employees.dat"
-
+If printer Is Nothing Then
+    Fail "Printer not found: " & PRINTER_NAME
 End If
+
+mode = "auto"
+
+If WScript.Arguments.Count > 0 Then
+    mode = LCase(WScript.Arguments(0))
+End If
+
+Select Case mode
+
+    Case "save-allow"
+
+        configFile = BASE & "Allow_Employees.sddl"
+        SavePolicy configFile
+        WScript.Quit 0
+
+    Case "save-restrict"
+
+        configFile = BASE & "Restrict_Employees.sddl"
+        SavePolicy configFile
+        WScript.Quit 0
+
+    Case "test-allow"
+
+        configFile = BASE & "Allow_Employees.sddl"
+
+    Case "test-restrict"
+
+        configFile = BASE & "Restrict_Employees.sddl"
+
+    Case "auto"
+
+        currentTime = Now
+        dayNumber = Weekday(currentTime, vbMonday)
+
+        minutes = Hour(currentTime) * 60 + Minute(currentTime)
+
+        If dayNumber <= 5 And minutes >= 480 _
+            And minutes < 1110 Then
+
+            configFile = BASE & "Allow_Employees.sddl"
+
+        Else
+
+            configFile = BASE & "Restrict_Employees.sddl"
+
+        End If
+
+    Case Else
+
+        Fail "Invalid command argument."
+
+End Select
+
+WScript.Echo "=================================="
+WScript.Echo " NETLAB COMPANY PRINTING POLICY"
+WScript.Echo "=================================="
+WScript.Echo "Printer: " & PRINTER_NAME
+WScript.Echo "Time: " & Now
+WScript.Echo "Mode: " & mode
+WScript.Echo "Policy: " & configFile
 
 If Not fso.FileExists(configFile) Then
-    WScript.Echo "ERROR: Configuration file not found."
-    WScript.Quit 1
+    Fail "Configuration file not found."
 End If
 
-command = "C:\Windows\System32\rundll32.exe " & _
-          "printui.dll,PrintUIEntry /Sr " & _
-          "/n ""PRN_COMPANY"" " & _
-          "/a """ & configFile & """ /q s"
+Set file = fso.OpenTextFile(configFile, 1)
+target = Trim(file.ReadAll)
+file.Close
 
-result = shell.Run(command, 0, True)
+If Left(target, 2) <> "D:" Or InStr(target, "(") = 0 Then
+    Fail "Invalid permission configuration."
+End If
 
-WScript.Quit result
+currentAcl = GetDacl()
+
+If currentAcl = target Then
+
+    WScript.Echo "[OK] Correct permissions already applied."
+    WScript.Quit 0
+
+End If
+
+rc = helper.SDDLToWin32SD(target, desired)
+
+If rc <> 0 Then
+    Fail "Permission conversion failed. Code: " & rc
+End If
+
+rc = printer.SetSecurityDescriptor(desired)
+
+If rc <> 0 Then
+    Fail "Permission update failed. Code: " & rc
+End If
+
+If GetDacl() <> target Then
+    Fail "Read-back differs. Verify printer Security tab."
+End If
+
+WScript.Echo "[OK] Printer permissions updated."
+WScript.Echo "=================================="
+
+WScript.Quit 0
+
+
+Function GetDacl()
+
+    Dim sd, result, sddl
+    Dim startPos, endPos
+
+    result = printer.GetSecurityDescriptor(sd)
+
+    If result <> 0 Then
+        Fail "Cannot read printer permissions. Code: " & result
+    End If
+
+    result = helper.Win32SDToSDDL(sd, sddl)
+
+    If result <> 0 Then
+        Fail "Cannot convert printer permissions. Code: " & result
+    End If
+
+    startPos = InStr(1, sddl, "D:", vbBinaryCompare)
+
+    If startPos = 0 Then
+        Fail "Printer DACL not found."
+    End If
+
+    sddl = Mid(sddl, startPos)
+
+    endPos = InStr(1, sddl, "S:", vbBinaryCompare)
+
+    If endPos > 0 Then
+        sddl = Left(sddl, endPos - 1)
+    End If
+
+    If InStr(sddl, "(") = 0 Then
+        Fail "Empty or unsupported printer DACL."
+    End If
+
+    GetDacl = sddl
+
+End Function
+
+
+Sub SavePolicy(path)
+
+    Dim outputFile
+
+    Set outputFile = fso.CreateTextFile(path, True)
+    outputFile.Write GetDacl()
+    outputFile.Close
+
+    WScript.Echo "[OK] Saved policy: " & path
+
+End Sub
+
+
+Sub Fail(message)
+
+    WScript.Echo "[ERROR] " & message
+    WScript.Quit 1
+
+End Sub
 ````
 
+<img width="1211" height="856" alt="image" src="https://github.com/user-attachments/assets/19f7c9ee-bf83-4422-9a94-2ca451718e6a" />
 
 
+<img width="900" height="852" alt="image" src="https://github.com/user-attachments/assets/9cf4ce39-a432-4851-b90e-f04d1d1f3412" />
 
 
 
+Then save it in:
+````
+C:\PrinterSecurity
+````
 
+Then name it:
+````
+Auto_Printer_Policy.vbs
+````
 
+<img width="1082" height="637" alt="image" src="https://github.com/user-attachments/assets/139c3b58-9785-4e6b-bc6c-5ffe72f374ae" />
 
 
 
 
+Then open **File Explorer**, then go to:
+````
+C:\PrinterSecurity
+````
 
+<img width="1311" height="810" alt="image" src="https://github.com/user-attachments/assets/2ed117c5-ef25-456d-a684-c265618b04ad" />
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-### Create the Managers printer
-
-
-``Right-click`` on **Printers** → **Add Printer**:
-
-<img width="757" height="636" alt="image" src="https://github.com/user-attachments/assets/7c63cebf-948c-422d-b902-2e78639c5765" />
-
-
-Then choose **Add a new printer using an existing port**, then configure:
-
-<img width="722" height="580" alt="image" src="https://github.com/user-attachments/assets/3f5bffff-0d2b-489a-bc39-07afd726ddc6" />
-
-
-
-> **Note**: In this choose our port that we was created.
-
-<img width="712" height="571" alt="image" src="https://github.com/user-attachments/assets/43e7c05c-1c28-4513-af61-480bbb052200" />
-
-
-<img width="720" height="577" alt="image" src="https://github.com/user-attachments/assets/01aa9286-6ec3-44e2-aa23-c4041c468d37" />
-
-
-
-<img width="717" height="572" alt="image" src="https://github.com/user-attachments/assets/23cb5b07-ca6b-4060-9c96-31f324f811cd" />
-
-
-
-Then config it:
-
-| Field | Value |
-| :--- | :--- |
-| **Printer name** | ``PRN_MANAGERS`` |
-| **Share this printer** | Enabled (Checked) |
-| **Share name** | ``PRN_MANAGERS`` |
-| **Location** | ``NetLab Company`` |
-| **Comment** | ``Unrestricted printing for managers`` |
-
-
-<img width="717" height="572" alt="image" src="https://github.com/user-attachments/assets/8cdccf5a-d32b-4cf3-aeb5-1d22d50427ad" />
-
-
-
-<img width="721" height="577" alt="image" src="https://github.com/user-attachments/assets/00b65dee-5d9e-4f91-87b6-e291de80fbc3" />
-
-
-
-<img width="720" height="576" alt="image" src="https://github.com/user-attachments/assets/78b20759-0bc2-4b7e-a96e-a697bea155ce" />
-
-
-> **Note**: In this we can uncheck it.
-
-Now we finished.
-
-
----
-
-### Create the Employees printer
-
-
-Then repeat it like above.
-
-<img width="721" height="577" alt="image" src="https://github.com/user-attachments/assets/be05dbb2-70cb-47bd-bbce-f004492bc7e1" />
-
-
-<img width="725" height="585" alt="image" src="https://github.com/user-attachments/assets/ac87d9b0-5465-4da0-ba97-aba98caa4bfe" />
-
-
-
-<img width="712" height="581" alt="image" src="https://github.com/user-attachments/assets/9eec1b9f-974a-485c-8e31-fafaa934dbd7" />
-
-
-Then config it:
-
-| Field | Value |
-| :--- | :--- |
-| **Printer name** | ``PRN_EMPLOYEES`` |
-| **Share this printer** | Enabled (Checked) |
-| **Share name** | ``PRN_EMPLOYEES`` |
-| **Location** | ``NetLab Company`` |
-| **Comment** | ``Restricted printing for employees`` |
-
-<img width="712" height="580" alt="image" src="https://github.com/user-attachments/assets/a9c40b58-d3de-4c12-a72a-057624542c0d" />
-
-
-<img width="721" height="577" alt="image" src="https://github.com/user-attachments/assets/db0df22d-38f1-4794-8a91-44363a9b4a27" />
-
-
-<img width="727" height="582" alt="image" src="https://github.com/user-attachments/assets/e207e9a9-4867-47e3-90e7-06d1e72375ce" />
-
-
-> **Note**: In this we can uncheck it.
-
-
-Now we completed.
-
+Now we see our script.
 
 
 ----
 
 
+## Part 6: Save the two permission policies
 
 
-
-## Part 3: Restrict printer security permissions
-
-
-### Configure PRN_MANAGERS permissions
-
-Navigate to: 
+### Save the allowed policy
 
 ````
 Print Management
-└── Print Servers
-    └── DC01
-        └── Printers
+└── PRN_COMPANY
+    └── Properties
+        └── Security
 ````
 
-Then ``Right-click`` on **PRN_MANAGERS** → **Properties** → **Security**:
-
-<img width="1917" height="855" alt="image" src="https://github.com/user-attachments/assets/2bd553e0-db6d-4ecb-9f71-fbf1b763223b" />
+<img width="1917" height="740" alt="image" src="https://github.com/user-attachments/assets/a36ce559-45d2-46e1-8aa0-f16e310566c2" />
 
 
-<img width="575" height="697" alt="image" src="https://github.com/user-attachments/assets/4139b41c-b260-4c0b-82d2-f972537068a8" />
+
+<img width="582" height="692" alt="image" src="https://github.com/user-attachments/assets/25f36ff7-6bf2-457f-8491-6c174efd853e" />
 
 
-Then add group:
+Now we see this user, then just click **Ok**.
 
-<img width="577" height="696" alt="image" src="https://github.com/user-attachments/assets/7be4a81e-07f0-494f-9ae2-cbd7fa38a795" />
-
-
-Then add:
+Then open **CMD** as **Administrator** and run:
+````cmd
+cscript.exe //NoLogo "C:\PrinterSecurity\Auto_Printer_Policy.vbs" save-allow
 ````
-DL_Print_Managers
-````
-Click **Check Names** → **OK**:
 
-<img width="567" height="317" alt="image" src="https://github.com/user-attachments/assets/8b4a2ec9-6012-43db-b03b-b73042c60bb1" />
+<img width="1292" height="277" alt="image" src="https://github.com/user-attachments/assets/2b5dab90-82b5-4130-bdfe-d4f0d8830ba1" />
 
 
-<img width="577" height="697" alt="image" src="https://github.com/user-attachments/assets/ffd8baed-5432-41b3-a495-b5d1da29fa08" />
-
-
-Now we completed to config only the authorized managers and required administrative accounts should have access to this printer.
+Now we got successful.
 
 
 ---
 
 
-### Configure PRN_EMPLOYEES permissions
+### Save the restricted policy
 
-``Right-click`` **PRN_EMPLOYEES** → **Properties** → **Security**:
+`Right-Click` **PRN_COMPANY** → **Properties** → **Security**, Select **DL_Print_Employees** → **Remove**:
 
-<img width="1917" height="887" alt="image" src="https://github.com/user-attachments/assets/975446a8-8d77-4927-9a55-3ae95a45f1f3" />
-
-
-<img width="571" height="696" alt="image" src="https://github.com/user-attachments/assets/131650e2-51df-4924-9920-b120b3c9f737" />
+<img width="1917" height="722" alt="image" src="https://github.com/user-attachments/assets/753c39a9-5e9c-4b64-ac8c-bf09361ff09a" />
 
 
-<img width="575" height="692" alt="image" src="https://github.com/user-attachments/assets/089ac3c4-18f2-47d0-8e23-14725d266cff" />
+<img width="572" height="692" alt="image" src="https://github.com/user-attachments/assets/dcea50ec-d319-495f-8412-4f3e95640011" />
 
 
-Then add:
+<img width="582" height="690" alt="image" src="https://github.com/user-attachments/assets/76742850-9d9f-45c1-a6aa-8f2765241166" />
+
+
+Then execute it on **CMD**:
+````cmd
+cscript.exe //NoLogo "C:\PrinterSecurity\Auto_Printer_Policy.vbs" save-restrict
 ````
-DL_Print_Employees
+<img width="1293" height="160" alt="image" src="https://github.com/user-attachments/assets/d5cd23f8-a532-4741-ad1f-a5f0955f9831" />
+
+
+
+Thren verify it:
 ````
-Click **Check Names** → **OK**:
-
-<img width="575" height="687" alt="image" src="https://github.com/user-attachments/assets/442fcb14-ac9f-47a0-9d0d-99a21c5fac00" />
-
-
-<img width="576" height="692" alt="image" src="https://github.com/user-attachments/assets/4b36ea05-9b58-4660-9069-2b241bbb926a" />
+dir C:\PrinterSecurity
+````
+<img width="817" height="315" alt="image" src="https://github.com/user-attachments/assets/8137078d-bced-45ff-9e71-8912b2a030a7" />
 
 
-Now we completed to restricted normal employee.
-
-
----
-
-
-## Part 4: Restrict printing time
-
-### Configure Managers to print 24/7
-
-``Right-click`` on **PRN_MANAGERS** → **Properties** → **Advanced**:
-
-<img width="1917" height="870" alt="image" src="https://github.com/user-attachments/assets/453e1940-3f41-4e17-87a9-6240c4eea85c" />
-
-
-Then config:
-
-| Setting | Selection / Value |
-| :--- | :--- |
-| **Availability** | 🔘 **Always available** |
-| **Priority** | `99` |
-| **Spool print documents so program finishes printing faster** | 🔘 **Start printing immediately** |
-| **Print directly to the printer** | ⚪ (Unchecked / Not selected) |
-
-
-<img width="580" height="695" alt="image" src="https://github.com/user-attachments/assets/5e1868b5-253f-4789-a075-1b7e7c484565" />
-
-
-Now we completed to config manager.
-
----
-
-
-### Configure employees to stop printing at 6:30 PM
-
-``Right-click`` on **PRN_EMPLOYEES** → **Properties** → **Advanced**:
-
-<img width="1911" height="875" alt="image" src="https://github.com/user-attachments/assets/d260673e-2b5b-4363-8344-94866fa87cf3" />
+Now we see our file.
 
 
 
-Then config it:
+### Test the new method before automating it
 
-| Setting | Configuration | Explanation |
-| :--- | :--- | :--- |
-| **Availability** | ⚪ Available from | Restricted access. |
-| **Start time** | ``8:00 AM`` | Printer only works during business hours. |
-| **End time** | ``6:30 PM`` | Printer stops working at 6:30 PM. |
-| **Priority** | ``1`` | Standard priority (lower than the manager's priority of 99). |
-| **Spool print documents** | 🔘 Spool print documents so program finishes printing faster | Spools the document before sending it to the printer. |
-| **Spooling option** | 🔘 **Start printing after last page is spooled** | Forces the printer to wait until the entire job is received before printing. |
-| **Direct printing** | ⚪ Print directly to the printer | **Leave Unchecked.** |
+Testallowing employees:
 
+````cmd
+cscript.exe //NoLogo "C:\PrinterSecurity\Auto_Printer_Policy.vbs" test-allow
+````
 
-<img width="576" height="686" alt="image" src="https://github.com/user-attachments/assets/a222bb74-e78c-4fe3-9689-759e23133f41" />
+<img width="1260" height="250" alt="image" src="https://github.com/user-attachments/assets/1057f88a-5321-4519-b8ac-631f932bf902" />
 
 
 
-Now we completed to config restricted.
+Then test automatic mode:
+````cmd
+cscript.exe //NoLogo "C:\PrinterSecurity\Auto_Printer_Policy.vbs" auto
+````
+
+<img width="1197" height="250" alt="image" src="https://github.com/user-attachments/assets/a46185db-37a7-4a2f-ac95-9bd5217b9ec8" />
+
+
+
+Now we completed all.
 
 
 
@@ -1019,225 +846,345 @@ Now we completed to config restricted.
 
 
 
-## Part 5: Restrict weekend printing
-
-### Create the Stop Printing scheduled task
-
-Open **Server Manager** → **Tools** → **Task Scheduler**:
-
-<img width="1917" height="880" alt="image" src="https://github.com/user-attachments/assets/9b98d588-2c63-4f33-86e1-8cd7d5a9a52a" />
 
 
-Thhen select **Task Scheduler Library** -> **Create Task**:
+## Part 7: Configure Task Scheduler
 
-<img width="1917" height="862" alt="image" src="https://github.com/user-attachments/assets/1e3e0e94-35f3-40d0-9830-c160ca74ae70" />
+### Create a scheduled task
+
+On **Server Manager** → **Tools** → **Task Scheduler**:
+
+<img width="1920" height="862" alt="image" src="https://github.com/user-attachments/assets/ef8b3a80-96d4-4de1-b13a-5e8f1cc9e9c8" />
+
+
+**Task Scheduler Library** → **Create Task**:
+
+<img width="1917" height="646" alt="image" src="https://github.com/user-attachments/assets/4a15722c-ebc7-4335-b60c-cfca9e47b935" />
+
+
+
 
 
 #### General tab
 
-| Setting | Value |
+Then config:
+
+| Field | Value |
 | :--- | :--- |
-| **Name** | ``Stop_Employee_Printing`` |
-| **Description** | ``Restrict employee printing after working hours`` |
-| **User account** | ``SYSTEM`` |
-| **Run with highest privileges** | Checked |
+| **Name** | ``Company_Printer_Time_Policy`` |
+| **Description** | ``Allow managers to print 24/7 and restrict employees to Monday–Friday, 8:00 AM–6:30 PM.`` |
+| **User account** | ``NT AUTHORITY\SYSTEM`` |
+| **Run with highest privileges** | Checked ✅ |
+| **Hidden** | Unchecked ⬜ |
+
+<img width="782" height="597" alt="image" src="https://github.com/user-attachments/assets/773a4aff-e83e-4a92-9c61-dd7506a0a2a1" />
 
 
-<img width="782" height="596" alt="image" src="https://github.com/user-attachments/assets/2fb02690-bde0-45f5-9e3b-f1855c269217" />
+<img width="570" height="312" alt="image" src="https://github.com/user-attachments/assets/ac102d12-6594-4f13-852e-eff775c4e7e4" />
 
 
-<img width="567" height="312" alt="image" src="https://github.com/user-attachments/assets/acb163f3-63e5-4f53-8613-de17d6fd046d" />
+<img width="781" height="602" alt="image" src="https://github.com/user-attachments/assets/881e622f-4e3e-4ee2-bce6-e6c098658e88" />
 
 
-<img width="787" height="600" alt="image" src="https://github.com/user-attachments/assets/f196bbff-b71c-4936-a477-c79c089cdf3a" />
+Now we completed to configured.
 
 
-<img width="782" height="597" alt="image" src="https://github.com/user-attachments/assets/f936805d-9003-4520-bb06-5e25e72fcde9" />
 
 
-#### Triggers tab
+#### Triggers Tab
+
+<img width="785" height="606" alt="image" src="https://github.com/user-attachments/assets/0a7f298b-568c-42da-a821-ccf660a1a1ff" />
 
 
-<img width="787" height="597" alt="image" src="https://github.com/user-attachments/assets/391c56be-7303-4f29-95c2-2f01e2582594" />
+##### Trigger 1: Every day at 8:00 AM
 
-
-| Field | Current Value (Incorrect) | Correct Value to Set |
+| Step | Action | Value / Selection |
 | :--- | :--- | :--- |
-| **Begin the task** | On a schedule | On a schedule |
-| **Schedule Type** | 🔘 Weekly | 🔘 **Daily** |
-| **Start time** | ``6:30:00 PM`` | ``6:30:00 PM`` |
-| **Recur every** | 1 week on (Mon-Fri checked) | *(Disappears when Daily is selected)* |
-| **Enabled** | Checked | Checked |
+| 1 | Click **New...** | (On the Triggers tab) |
+| 2 | Begin the task | `On a schedule` |
+| 3 | Settings | 🔘 **Daily** |
+| 4 | Start | `8:00:00 AM` |
+| 5 | Recur every | `1` days |
+| 6 | Click **OK** | (Save) |
+
+<img width="727" height="635" alt="image" src="https://github.com/user-attachments/assets/f5575346-2f79-4c4d-86e8-f0e34ff391b1" />
 
 
-<img width="737" height="642" alt="image" src="https://github.com/user-attachments/assets/c4b4da01-7127-4d89-85e5-3dce627fb55a" />
+##### Trigger 2: Every day at 6:30 PM
+
+| Step | Action | Value / Selection |
+| :--- | :--- | :--- |
+| 1 | Click **New...** | (On the Triggers tab) |
+| 2 | Begin the task | `On a schedule` |
+| 3 | Settings | 🔘 **Daily** |
+| 4 | Start | `6:30:00 PM` |
+| 5 | Recur every | `1` days |
+| 6 | Click **OK** | (Save) |
+
+<img width="780" height="592" alt="image" src="https://github.com/user-attachments/assets/7ff42498-43b2-4ae0-bc57-9bd34413e227" />
 
 
-<img width="775" height="595" alt="image" src="https://github.com/user-attachments/assets/4de92782-89c0-4c1d-9689-19c51b50762b" />
-
-
-Now we completed to configure.
+<img width="731" height="641" alt="image" src="https://github.com/user-attachments/assets/f6c1037e-e23a-4d14-ae1c-705e82cf4b38" />
 
 
 
-#### Actions tab
+##### Trigger 3: At system startup
 
-Click **New** → **Start a program**:
+| Step | Action | Value / Selection |
+| :--- | :--- | :--- |
+| 1 | Click **New...** | (On the Triggers tab) |
+| 2 | Begin the task | Dropdown: **`At startup`** |
+| 3 | Leave the rest | (Default settings) |
+| 4 | Click **OK** | (Save) |
 
-<img width="786" height="591" alt="image" src="https://github.com/user-attachments/assets/79f66128-5112-4e57-a584-28231e7ac389" />
+<img width="787" height="597" alt="image" src="https://github.com/user-attachments/assets/48be0add-57e3-4fa2-9c7e-fd5328812015" />
+
+<img width="736" height="637" alt="image" src="https://github.com/user-attachments/assets/8e4c0a41-44c4-4cf6-aeda-60f418f4db1a" />
 
 
-Program/script:
-````
-C:\Windows\System32\cscript.exe
-````
 
-Then **Add arguments**:
-````
-//NoLogo "C:\Windows\System32\Printing_Admin_Scripts\en-US\prnqctl.vbs" -z -p "PRN_EMPLOYEES"
-````
+<img width="792" height="600" alt="image" src="https://github.com/user-attachments/assets/45bc7cc9-aa72-4970-9e71-f929ab4bc2b6" />
 
-<img width="561" height="617" alt="image" src="https://github.com/user-attachments/assets/85231cfd-0cf4-4d78-b259-087d09fbddd2" />
 
+
+
+##### Trigger 4: Automatic recovery
+
+<img width="785" height="602" alt="image" src="https://github.com/user-attachments/assets/642625db-07db-4c1c-8eb3-f40dc5de1602" />
+
+
+<img width="742" height="637" alt="image" src="https://github.com/user-attachments/assets/b5b769da-f0b2-40fa-a9b8-2270a9a87ac0" />
+
+
+<img width="786" height="587" alt="image" src="https://github.com/user-attachments/assets/3aa23db5-2994-4382-b018-82c17caa500a" />
+
+
+Now we have configured 4 Trigger.
+
+---
+
+
+#### Configure Actions
+
+Select **Actions** → **New**:
+
+<img width="785" height="595" alt="image" src="https://github.com/user-attachments/assets/7e0b4247-f70b-445e-b0d1-6287a1fc6ce6" />
+
+
+Then configure:
+
+| Field | Value |
+| :--- | :--- |
+| **Action** | Start a program |
+| **Program/script** | `C:\Windows\System32\cscript.exe` |
+| **Add arguments (optional)** | `//NoLogo "C:\PrinterSecurity\Auto_Printer_Policy.vbs" auto` |
+| **Start in (optional)** | `C:\PrinterSecurity` |
+
+
+<img width="566" height="617" alt="image" src="https://github.com/user-attachments/assets/f8cfaa44-d14d-4205-9314-450d7c9b9991" />
+
+
+Now we got to config the action.
 
 
 ---
 
-#### Conditions tab
 
-Configure:
+
+#### Configure Conditions
+
+Leave all these options unchecked:
 
 | Section | Setting | Status |
 | :--- | :--- | :--- |
 | **Idle** | Start the task only if the computer is idle for | ⬜ Unchecked |
-| **Power** | Start the task only if the computer is on AC power | ⬜ **Unchecked** (Change this) |
-| **Power** | Stop if the computer switches to battery power | ⬜ **Unchecked** (Change this) |
+| **Power** | Start the task only if the computer is on AC power | ⬜ Unchecked |
+| **Power** | Stop if the computer switches to battery power | ⬜ Unchecked |
 | **Power** | Wake the computer to run this task | ⬜ Unchecked |
 | **Network** | Start only if the following network connection is available | ⬜ Unchecked |
 
-
-<img width="790" height="597" alt="image" src="https://github.com/user-attachments/assets/a760280a-ade3-41ee-b89b-d500361726e2" />
-
+<img width="785" height="597" alt="image" src="https://github.com/user-attachments/assets/c8eb81aa-c0d9-477e-8b41-af02d08929cc" />
 
 
+---
 
-#### Settings tab
 
-Configure:
-
-Based on the specific settings shown in your image, here is the configuration formatted as a table:
+#### Configure Settings
 
 | Setting | Status / Value |
 | :--- | :--- |
 | **Allow task to be run on demand** | ✅ Checked |
-| **Run task as soon as possible after a scheduled start is missed** | ⬜ Unchecked |
+| **Run task as soon as possible after a scheduled start is missed** | ✅ Checked |
 | **If the task fails, restart every** | ✅ Checked |
 | ↳ Restart every | `1 minute` |
 | ↳ Attempt to restart up to | `3 times` |
 | **Stop the task if it runs longer than** | ✅ Checked |
 | ↳ Time limit | `5 minutes` |
 | **If the running task does not end when requested, force it to stop** | ✅ Checked |
-| **If the task is not scheduled to run again, delete it after** | ⬜ Unchecked |
-| **If the task is already running, then the following rule applies** | `Do not start a new instance` |
+| **Delete task if not scheduled to run again** | ⬜ Unchecked |
+| **If the task is already running** | `Do not start a new instance` |
 
-<img width="787" height="602" alt="image" src="https://github.com/user-attachments/assets/1a4a923c-a4e1-47f3-bd5b-38a4d3ed04f0" />
+<img width="785" height="597" alt="image" src="https://github.com/user-attachments/assets/22109757-6607-4538-886a-bc2dd27cebc3" />
 
 
-In this after we completed to configure all just click on **Ok**.
+Now we completed to config all tab.
+
+
+---
+
+
+### Run the task
+
+In **Task Scheduler Library**, then `Right-Click` -> then click **Run**:
+
+
+<img width="1917" height="857" alt="image" src="https://github.com/user-attachments/assets/e1de2b79-cbfd-4a8e-9c01-ff3a335d9ee4" />
 
 
 ----
 
-### Create the Start Printing scheduled task
 
-In this repeat the same process to create another task:
-
-
-<img width="1917" height="846" alt="image" src="https://github.com/user-attachments/assets/ed4e76cd-0a71-4ce3-ac42-ff5591ec0aed" />
+## Part 7: Configure Windows 11 client
 
 
-#### General Tab
+### Connect the same printer to both users
 
-| Setting | Value |
+On **Windows 11**, in this I want to configure on normal employees to test.
+
+
+Then in this sign in as ``Cristiano Ronaldo`` during the allowed configuration.
+
+In this I login to my user `c.ronaldo`, also my credential this user is:
+
+| Field | Value |
 | :--- | :--- |
-| **Name** | ``Start_Employee_Printing`` |
-| **User account** | ``SYSTEM`` |
-| **Run with highest privileges** | ``Checked`` |
+| **Username** | ``c.ronaldo@netlab.com`` |
+| **Password** | ``@R0n41d0`` |
 
 
-<img width="790" height="597" alt="image" src="https://github.com/user-attachments/assets/f7884a87-57a9-436c-ae8e-46ac6462e6f3" />
+<img width="1917" height="932" alt="image" src="https://github.com/user-attachments/assets/6f9c6e5a-60ea-4ed0-ae0b-1b543f10d336" />
 
 
-<img width="565" height="317" alt="image" src="https://github.com/user-attachments/assets/ab8942c9-1a93-4881-b2b1-0828ffaf7f0c" />
-
-
-<img width="782" height="602" alt="image" src="https://github.com/user-attachments/assets/63f99fb0-7f4c-471b-8985-d88e40bd54c3" />
-
-
-#### Triggers 
-
-
-<img width="791" height="597" alt="image" src="https://github.com/user-attachments/assets/00656a8b-7db7-488d-b4a2-359ba4a2094a" />
-
-
-<img width="742" height="646" alt="image" src="https://github.com/user-attachments/assets/33319474-ed71-45fc-914b-e73bba4d4e39" />
-
-
-<img width="737" height="642" alt="image" src="https://github.com/user-attachments/assets/334c5911-c56a-42aa-b563-42e6b98315d8" />
-
-
-
-
-
-
-#### Actions Tab
-
-<img width="790" height="600" alt="image" src="https://github.com/user-attachments/assets/241caa15-a66d-4415-b791-6b01bdc442d1" />
-
-
-
-Program/script:
+After login then oopen **File Explorer**, then search:
 ````
-C:\Windows\System32\cscript.exe
+\\DC01
 ````
 
-Add arguments:
+<img width="1917" height="701" alt="image" src="https://github.com/user-attachments/assets/e1d000d5-e117-4e39-b71e-a16e4bde6ff6" />
+
+Now we see **Printer**.
+
+
+
+
+Then ``Right-click`` **PRN_COMPANY** → **Connect**:
+
+<img width="1917" height="755" alt="image" src="https://github.com/user-attachments/assets/d7d3a836-f289-4aa4-96b6-a1caecca7980" />
+
+
+Then in this we can connect to our machine print, cause on **Windows Server** have time:
 ````
-//NoLogo "C:\Windows\System32\Printing_Admin_Scripts\en-US\prnqctl.vbs" -m -p "PRN_EMPLOYEES"
+9 AM
+````
+<img width="1917" height="942" alt="image" src="https://github.com/user-attachments/assets/ed67649d-ff56-43cb-9322-95a351b5f947" />
+
+
+Then test to make outside time, so in this I change time on **Windows Server**, open **Server Manager**:
+
+
+<img width="1918" height="887" alt="image" src="https://github.com/user-attachments/assets/c87f5850-ce61-4309-9335-052a6b291a4b" />
+
+
+<img width="515" height="612" alt="image" src="https://github.com/user-attachments/assets/1e1c57bc-9c4d-4b1f-b924-50d40749164f" />
+
+
+
+
+Then test to print, just open **Notepad** enter:
+
+````
+NetLab Company
+IT Department
+User: Ronaldo GOAT of Football
+Position: Stuff
+Printer Permission Test
+````
+<img width="1191" height="635" alt="image" src="https://github.com/user-attachments/assets/606961c1-845a-4f6d-8b96-edf02dbda225" />
+
+
+Press ``Ctrl + P``, select **PRN_MANAGERS**:
+
+<img width="1612" height="852" alt="image" src="https://github.com/user-attachments/assets/c847f783-89c4-44ec-9e5f-8df54b2a0929" />
+
+
+Now we got successful in this.
+
+
+Then in this I change it to:
+````
+9 PM
+````
+<img width="452" height="517" alt="image" src="https://github.com/user-attachments/assets/982655f9-f3db-4999-8021-65d20cfa8b42" />
+
+
+<img width="517" height="626" alt="image" src="https://github.com/user-attachments/assets/0f917a26-39e1-445c-ae42-add28be1402c" />
+
+
+Then run:
+````cmd
+cscript.exe //NoLogo "C:\PrinterSecurity\Auto_Printer_Policy.vbs" auto
 ````
 
 
-<img width="561" height="617" alt="image" src="https://github.com/user-attachments/assets/8f1cad44-ce41-441c-a2cc-42f677769ddb" />
+<img width="1212" height="307" alt="image" src="https://github.com/user-attachments/assets/7094350c-d3ed-40e9-945c-c55ec0e476e0" />
 
 
 
-#### Conditions Tab
-
-<img width="782" height="595" alt="image" src="https://github.com/user-attachments/assets/29cba54c-2dcc-47d4-bf59-7cca75308a98" />
+This command to automatically apply printer permissions based on the current day and time of our Windows Server.
 
 
 
-#### Settings 
+Then back to our **Windows 11**, open **File Explorer** again and go to:
+````
+\\DC01
+````
+
+<img width="1917" height="813" alt="image" src="https://github.com/user-attachments/assets/9bacf3bc-359a-4614-a1d0-efa5dded5f8c" />
 
 
-<img width="796" height="596" alt="image" src="https://github.com/user-attachments/assets/216a5c9e-37bb-4b43-bf8e-0af58c389893" />
+Now we got restricted.
 
 
-Now we completed to configure.
+Then test to print, just open **Notepad** enter:
+
+````
+NetLab Company
+IT Department
+User: Ronaldo GOAT of Football
+Position: Stuff
+Printer Permission Test
+````
+<img width="1191" height="635" alt="image" src="https://github.com/user-attachments/assets/606961c1-845a-4f6d-8b96-edf02dbda225" />
+
+
+Press ``Ctrl + P``, select **PRN_MANAGERS**:
+
+<img width="840" height="735" alt="image" src="https://github.com/user-attachments/assets/aca9a457-1722-42dd-b65d-68cbcb8943ae" />
+
+
+Now it will show this.
+
+So in this we get successful.
+
 
 
 
 ----
 
 
+### Test with manager:
 
-## Part 6: Test from Windows 11 CLIENT01
-
-### Test using manager account
-
-So in this we will test with user that have level manager to test printer.
-
-So in this I test with my user **v.marcelo**, also my user credentials is:
+In this I login to my user **Marcelo**, with credentials:
 
 | Field | Value |
 | :--- | :--- |
@@ -1251,37 +1198,29 @@ After login open **File Explorer**, then search:
 ````
 \\DC01
 ````
-
-<img width="1917" height="810" alt="image" src="https://github.com/user-attachments/assets/de2988fc-74d7-4dec-8b9f-830cb6e67350" />
-
-
-<img width="1907" height="750" alt="image" src="https://github.com/user-attachments/assets/fbd659c2-dfa1-4ffd-ac23-9d0c349c607f" />
+<img width="1747" height="672" alt="image" src="https://github.com/user-attachments/assets/f4d7529d-b337-4f7a-a9d3-1ec2d8f3da0f" />
 
 
-Now we see 2 share printer.
 
 
-Then click on **PRN_MNAGERS**, then enter admin credentials:
-
-<img width="465" height="552" alt="image" src="https://github.com/user-attachments/assets/8131c59b-2fd8-450e-a6b9-1a50201ae8a0" />
+But first in this I check my **Windows Server** current time:
 
 
-<img width="1912" height="891" alt="image" src="https://github.com/user-attachments/assets/5970dc4f-9b19-46e2-b3d1-0066946ab3e2" />
+<img width="1919" height="935" alt="image" src="https://github.com/user-attachments/assets/a4edeccb-66e9-4adc-aaaa-5eae9ab5d50d" />
 
 
-<img width="697" height="446" alt="image" src="https://github.com/user-attachments/assets/7c942208-7476-4741-b96e-ae63a2b75471" />
+Now my **Windows Server** current time is `9 PM`.
+
+Then back to our **Windows 11**, then test to double click on **PRN_COMPANY**:
+
+<img width="1917" height="757" alt="image" src="https://github.com/user-attachments/assets/9f0a11d3-710f-4a06-b781-3c8cba0c08e2" />
 
 
-Now it start show.
+Now we got successful.
 
 
-Then test print, in this open **Notepad** by just press `Ctrl + S` enter:
-````
-notepad
-````
-Then enter.
 
-After open **Notepad** enter:
+Then test to print, just open **Notepad** enter:
 ````
 NetLab Company
 IT Department
@@ -1290,121 +1229,24 @@ Position: IT Manager
 Printer Permission Test
 ````
 
-<img width="1430" height="642" alt="image" src="https://github.com/user-attachments/assets/ebe2a8c1-f0f8-483b-b02c-563e084d3918" />
+
+<img width="1422" height="642" alt="image" src="https://github.com/user-attachments/assets/08caf420-876c-455a-9e00-eedbd99966ad" />
+
 
 
 Press ``Ctrl + P``, select **PRN_MANAGERS**, and click **Print**:
 
-<img width="847" height="737" alt="image" src="https://github.com/user-attachments/assets/4101114d-f0ba-406a-8144-5ff745c3bff6" />
+<img width="842" height="736" alt="image" src="https://github.com/user-attachments/assets/63a8a1d6-6a83-4456-9311-bf2d20ddb7fc" />
 
 
-Then it will silent, cause it started printing on machine print.
+<img width="1917" height="881" alt="image" src="https://github.com/user-attachments/assets/e2c884da-1840-4bd1-8b31-6d6d4063ed43" />
 
 
-Now we got successful to test with **Manager** printer.
+Then after we click on **Print** it will not apear anything, cause it start printing in machine.
 
 
+So now we got successful.
 
------
 
-
-
-### Test with normal employees
-
-In this login to our normal employee for test.
-
-
-So in this I test with my user `c.ronaldo`, in this my credentials is:
-
-| Field | Value |
-| :--- | :--- |
-| **Username** | ``c.ronaldo@netlab.com`` |
-| **Password** | ``@R0n41d0`` |
-
-<img width="1910" height="922" alt="image" src="https://github.com/user-attachments/assets/00bbd8d7-dd44-49d9-a3c6-24c8bfba791a" />
-
-
-Then after start login, open **File Explorer**, then enter:
-````
-\\DC01
-````
-
-<img width="1662" height="652" alt="image" src="https://github.com/user-attachments/assets/b7943ada-a14e-4426-bd9e-bf6e9ab95bcb" />
-
-
-<img width="1916" height="855" alt="image" src="https://github.com/user-attachments/assets/5b0bf747-0ffa-48fb-b254-38ae0b3e8aeb" />
-
-
-Now we seee 2 printer.
-
-
-Then test print, in this open **Notepad** by just press `Ctrl + S` enter:
-````
-notepad
-````
-Then enter.
-
-After notepad open then in this we can test anything:
-
-<img width="1428" height="632" alt="image" src="https://github.com/user-attachments/assets/600dc773-e689-4084-b347-3dcfb28cb8d7" />
-
-
-Press ``Ctrl + P`` click **Print**:
-
-<img width="1438" height="670" alt="image" src="https://github.com/user-attachments/assets/7576d6ad-9b41-4511-a20b-9a2a577547b4" />
-
-
-Now in this we can print, cause it just time only `09:03 AM`:
-
-<img width="1917" height="947" alt="image" src="https://github.com/user-attachments/assets/6bb880fc-1f65-46e1-97a1-c0c0657d1543" />
-
-
-
-Then click save it will start printing.
-
-
-
-----
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+------
 
