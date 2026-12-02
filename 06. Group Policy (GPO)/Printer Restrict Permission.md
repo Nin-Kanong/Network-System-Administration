@@ -596,7 +596,6 @@ flowchart TD
 
 In this first open **Notepad** as **Administrator**, then past:
 ````
-
 Option Explicit
 
 Dim shell, fso
