@@ -327,6 +327,74 @@ Now we completed to create new port.
 
 
 
+### Create PRN_COMPANY
+
+Right-click Printers → Add Printer.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ### Create the Managers printer
 
 
