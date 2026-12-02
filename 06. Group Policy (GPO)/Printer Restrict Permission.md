@@ -214,7 +214,7 @@ GG_Print_Employees
 
 
 
-## Part 2 — Install and configure Print Server
+## Part 2: Install and configure Print Server
 
 ### Install Print and Document Services
 
@@ -329,7 +329,392 @@ Now we completed to create new port.
 
 ### Create PRN_COMPANY
 
-Right-click Printers → Add Printer.
+``Right-click`` on **Printers** → **Add Printer**:
+
+<img width="1917" height="887" alt="image" src="https://github.com/user-attachments/assets/ef168c37-9b6f-45e0-8eda-30e818da6dce" />
+
+
+
+<img width="720" height="577" alt="image" src="https://github.com/user-attachments/assets/c2f17831-bc76-400c-adbf-a9201387d079" />
+
+
+<img width="721" height="577" alt="image" src="https://github.com/user-attachments/assets/06410b9a-3a80-4394-8f9f-f25cb3db2434" />
+
+
+<img width="721" height="577" alt="image" src="https://github.com/user-attachments/assets/b5f421b9-7a2e-49f2-8a1a-f06e492a2a07" />
+
+
+Then config:
+
+| Field | Value |
+| :--- | :--- |
+| **Printer Name** | ``PRN_COMPANY`` |
+| **Share this printer** | Checked ✅ |
+| **Share Name** | ``PRN_COMPANY`` |
+| **Location** | ``NetLab Company`` |
+| **Comment** | ``Company Time-Based Printing Policy`` |
+
+<img width="720" height="581" alt="image" src="https://github.com/user-attachments/assets/fdf933f2-f57a-40ac-99aa-4ab82268e63e" />
+
+
+<img width="717" height="580" alt="image" src="https://github.com/user-attachments/assets/1f3b5559-526b-4a4b-ae9c-5a94552b7669" />
+
+
+<img width="722" height="577" alt="image" src="https://github.com/user-attachments/assets/b9362609-bbc8-4f29-a58f-f84529484ba2" />
+
+
+<img width="1915" height="877" alt="image" src="https://github.com/user-attachments/assets/e089a39a-1fa7-4174-8cd5-54143164fc25" />
+
+
+Now we got successful to add new printer.
+
+
+
+---
+
+
+### Configure printer availability
+
+
+``Right-click`` **PRN_COMPANY** → **Properties** → **Advanced**
+
+
+| Setting | Configuration |
+| :--- | :--- |
+| **Availability** | 🔘 Always available |
+| **Priority** | `1` |
+| **Spool print documents** | 🔘 Spool print documents so program finishes printing faster |
+| **Spooling option** | 🔘 Start printing immediately |
+| **Direct printing** | ⚪ Print directly to the printer (Unchecked) |
+
+<img width="1906" height="877" alt="image" src="https://github.com/user-attachments/assets/08501de7-a7de-4337-a425-adbae17003da" />
+
+
+<img width="577" height="702" alt="image" src="https://github.com/user-attachments/assets/7d9439dd-055d-4327-a31a-ac859ee06e44" />
+
+
+
+---
+
+
+
+## Part 3: Configure printer security permissions
+
+
+### Configure allowed printing permissions
+
+``Right-click`` **PRN_COMPANY** → **Properties** → **Security**:
+
+<img width="1917" height="797" alt="image" src="https://github.com/user-attachments/assets/11d96a54-9b4f-45c7-ac09-1f1639a3a2b0" />
+
+
+<img width="575" height="687" alt="image" src="https://github.com/user-attachments/assets/f6ac48a7-fdd7-4746-9cc5-6022f1f14978" />
+
+
+<img width="567" height="682" alt="image" src="https://github.com/user-attachments/assets/7f4317d7-cf15-446e-a704-aa5991a14979" />
+
+
+Then add:
+````
+DL_Print_Managers; DL_Print_Employees
+````
+
+<img width="570" height="307" alt="image" src="https://github.com/user-attachments/assets/a7617f3a-6a62-4b45-be70-9af136a40a70" />
+
+
+Select ``DL_Print_Managers`` and allow only **Print**. Select ``DL_Print_Employees`` and also allow only **Print**:
+
+<img width="576" height="692" alt="image" src="https://github.com/user-attachments/assets/de4ad1ae-8d23-49c6-a840-7490270acf21" />
+
+
+<img width="571" height="697" alt="image" src="https://github.com/user-attachments/assets/d8c26e34-b849-4d7f-adef-2ade59ce7258" />
+
+
+---
+
+
+
+
+## Part 4: Create two printer permission configurations
+
+In this we will save two security configurations for the same printer.
+
+
+### Create a security folder
+
+On **Windows Server**, open **File Explorer**, then go to:
+````
+C:\
+````
+And create a folder named:
+````
+PrinterSecurity
+````
+
+<img width="1916" height="872" alt="image" src="https://github.com/user-attachments/assets/84fecd9a-299b-4d21-a65c-8b89999d19d1" />
+
+
+<img width="1137" height="802" alt="image" src="https://github.com/user-attachments/assets/f48938a9-68dc-4cd1-a21a-d63c30b8936d" />
+
+
+Now we was created.
+
+
+Then ``Right-click`` on **PrinterSecurity** → **Properties** → **Security** → **Advanced**:
+
+<img width="1366" height="822" alt="image" src="https://github.com/user-attachments/assets/78261c76-e49d-4057-8e26-a952ffadb0a8" />
+
+
+<img width="485" height="587" alt="image" src="https://github.com/user-attachments/assets/0f59fa5f-2db2-4c29-b98c-f126d5b4ed89" />
+
+
+<img width="1017" height="635" alt="image" src="https://github.com/user-attachments/assets/da0e7869-b147-4f31-808a-fbbecb4c05d4" />
+
+
+<img width="642" height="372" alt="image" src="https://github.com/user-attachments/assets/cd5b23f9-50cd-41c7-ba2a-c17f789b1f0a" />
+
+
+<img width="1020" height="637" alt="image" src="https://github.com/user-attachments/assets/9565c9b1-cef4-4eda-bc26-45547dbebeea" />
+
+
+Now we see this just click on **Apply** -> **OK**.
+
+<img width="487" height="590" alt="image" src="https://github.com/user-attachments/assets/791b638b-bc5f-4482-810a-96e3d1308d5a" />
+
+
+
+---
+
+
+### save the allowed configuration
+
+
+Verify that both ``DL_Print_Managers`` and ``DL_Print_Employees`` have Allow Print permission.
+
+Then open **Command Prompt** as **Administrator**, then run:
+````cmd
+rundll32 printui.dll,PrintUIEntry /Ss /n "PRN_COMPANY" /a "C:\PrinterSecurity\Allow_Employees.dat" s
+````
+
+<img width="1542" height="87" alt="image" src="https://github.com/user-attachments/assets/be14b2f7-5a8b-4901-9050-f457821b2acb" />
+
+
+
+Then verify it:
+````cmd
+dir C:\PrinterSecurity
+````
+<img width="787" height="325" alt="image" src="https://github.com/user-attachments/assets/c410d356-8f44-439a-8ca0-30aacbf601e4" />
+
+
+Now we see file `Allow_Employees.dat`.
+
+
+---
+
+
+
+### Configure restricted employee permissions
+
+Then return to **Print Management** → `Right-Click` on **PRN_COMPANY** → **Properties** → **Security**, then select:
+````
+DL_Print_Employees
+````
+
+<img width="1917" height="705" alt="image" src="https://github.com/user-attachments/assets/dd8cbea8-ad8f-4856-bc20-4b877eb4b8ae" />
+
+
+<img width="571" height="691" alt="image" src="https://github.com/user-attachments/assets/a9e77b28-2c6d-487e-b574-84c073087482" />
+
+
+<img width="567" height="691" alt="image" src="https://github.com/user-attachments/assets/52e1e0e7-3dcb-4d1d-ad65-2d7e55576748" />
+
+
+
+Then open **Command Prompt** as **Administrator** and run:
+````cmd
+rundll32 printui.dll,PrintUIEntry /Ss /n "PRN_COMPANY" /a "C:\PrinterSecurity\Restrict_Employees.dat" s
+````
+<img width="1570" height="141" alt="image" src="https://github.com/user-attachments/assets/7298cdd4-619d-4579-bea7-4c6bb4582866" />
+
+
+
+---
+
+
+
+### Test both configurations manually
+To allow employees:
+````cmd
+rundll32 printui.dll,PrintUIEntry /Sr /n "PRN_COMPANY" /a "C:\PrinterSecurity\Allow_Employees.dat" s
+````
+<img width="1820" height="477" alt="image" src="https://github.com/user-attachments/assets/6818b51d-3563-4b65-9b5c-5f6231a48ae8" />
+
+
+Now it see this but it normal.
+
+
+To restrict employees:
+````cmd
+rundll32 printui.dll,PrintUIEntry /Sr /n "PRN_COMPANY" /a "C:\PrinterSecurity\Restrict_Employees.dat" s
+````
+
+<img width="1572" height="165" alt="image" src="https://github.com/user-attachments/assets/039490e8-599d-4d6c-824e-69d4331d1a79" />
+
+
+
+----
+
+
+
+## Part 5: Create automatic printing restriction script
+
+
+### Create the script using Notepad**
+
+Instead of creating independent Allow and Deny tasks, we will create a single script that checks:
+- Is today Monday through Friday?
+- Is the current time at least 8:00 AM?
+- Is the current time before 6:30 PM?
+
+If all three conditions are true, employees are allowed. Otherwise, employees are restricted.
+
+Managers are allowed in both configurations:
+
+````mermaid
+flowchart TD
+    A[Start Scheduled Task] --> B{Monday to Friday?}
+    B -->|Yes| C{08:00 to before 18:30?}
+    B -->|No| E[Restrict Employees]
+    C -->|Yes| D[Allow Employees]
+    C -->|No| E
+    D --> F[Managers and Employees Allowed]
+    E --> G[Only Managers Allowed]
+    class D,F success
+    class E,G warning
+````
+
+In this first open **Notepad** as **Administrator**, then past:
+````
+
+Option Explicit
+
+Dim shell, fso
+Dim currentTime, dayNumber, minutes
+Dim configFile, command, result
+
+Set shell = CreateObject("WScript.Shell")
+Set fso = CreateObject("Scripting.FileSystemObject")
+
+currentTime = Now
+dayNumber = Weekday(currentTime, vbMonday)
+
+minutes = Hour(currentTime) * 60 + Minute(currentTime)
+
+If dayNumber <= 5 And minutes >= 480 And minutes < 1110 Then
+
+    configFile = "C:\PrinterSecurity\Allow_Employees.dat"
+
+Else
+
+    configFile = "C:\PrinterSecurity\Restrict_Employees.dat"
+
+End If
+
+If Not fso.FileExists(configFile) Then
+    WScript.Echo "ERROR: Configuration file not found."
+    WScript.Quit 1
+End If
+
+command = "C:\Windows\System32\rundll32.exe " & _
+          "printui.dll,PrintUIEntry /Sr " & _
+          "/n ""PRN_COMPANY"" " & _
+          "/a """ & configFile & """ /q s"
+
+result = shell.Run(command, 0, True)
+
+WScript.Quit result
+````
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
