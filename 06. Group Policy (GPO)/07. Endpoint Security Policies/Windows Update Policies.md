@@ -1,4 +1,4 @@
-<img width="1917" height="940" alt="image" src="https://github.com/user-attachments/assets/40bbe1f6-846e-4e71-bcd6-0766c9105ff6" /><h1 align="center"> Configure Windows Update, Maintenance Schedule & Deadline </h1>
+<h1 align="center"> Configure Windows Update, Maintenance Schedule & Deadline </h1>
 
 
 ---
@@ -6,7 +6,57 @@
 
 ### Architecture Flow:
 
+````mermaid
 
+flowchart TB
+    subgraph LAB["VMware Host-Only Network | 192.168.10.0/24"]
+        direction TB
+
+        subgraph SERVER["DC01 | Windows Server 2025 | 192.168.10.10"]
+            AD["Active Directory & DNS<br/>netlab.com"]
+            GPMC["Group Policy Management"]
+            GPO["GPO_Windows_Update_Policy"]
+            POLICY["Update Configuration<br/>Saturday 02:00 AM<br/>Active Hours 08:00–18:00<br/>Quality Deadline 7 Days<br/>Feature Deadline 14 Days<br/>Restart Grace 2 Days"]
+            GPMC --> GPO --> POLICY
+        end
+
+        OU["Workstations-Update-Lab OU<br/>CLIENT01 Computer Account"]
+
+        subgraph CLIENT["CLIENT01 | Windows 11 | 192.168.10.11"]
+            GP["Group Policy Client<br/>Retrieves & Applies GPO"]
+            UPDATE["Windows Update Agent"]
+            VERIFIED["Policy Verification<br/>gpupdate / gpresult<br/>Configured Update Policies"]
+            GP --> UPDATE
+            UPDATE --> VERIFIED
+        end
+
+        AD -->|"Domain Authentication"| GP
+        GPO -->|"GPO Linked"| OU
+        OU -->|"Policy Retrieved"| GP
+    end
+
+    UPDATE --> SOURCE{"Update Source<br/>Reachable?"}
+    SOURCE -->|"Yes"| DOWNLOAD["Download & Install<br/>Available Updates"]
+    SOURCE -->|"No"| WAIT["Policy Applied<br/>Downloads Wait for Access"]
+    DOWNLOAD --> RESTART{"Restart Required?"}
+    RESTART -->|"Yes"| WINDOW["Restart Scheduling<br/>Active Hours & Deadlines"]
+    RESTART -->|"No"| DONE["Update Completed"]
+    WINDOW --> DONE
+
+    classDef server fill:#172554,stroke:#3b82f6,color:#fff,stroke-width:2px
+    classDef policy fill:#312e81,stroke:#818cf8,color:#fff
+    classDef client fill:#164e63,stroke:#06b6d4,color:#fff
+    classDef success fill:#064e3b,stroke:#22c55e,color:#fff
+    classDef decision fill:#422006,stroke:#eab308,color:#fff
+    classDef warning fill:#7f1d1d,stroke:#ef4444,color:#fff
+
+    class AD,GPMC server
+    class GPO,POLICY,OU policy
+    class GP,UPDATE client
+    class VERIFIED,DOWNLOAD,DONE success
+    class SOURCE,RESTART decision
+    class WAIT,WINDOW warning
+````
 
 
 ---
