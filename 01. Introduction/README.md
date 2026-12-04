@@ -6,7 +6,7 @@
 
 
 
-## 1. What is Network and System Administration?
+## What is Network and System Administration?
 
 **Network and System Administration** is the process of installing, configuring, managing, monitoring, securing, and maintaining an organization's computer systems and network infrastructure.
 
@@ -61,8 +61,6 @@ Main responsibilities
 
 ## Network and System Architecture
 
-<img width="3674" height="978" alt="mermaid-diagram" src="https://github.com/user-attachments/assets/0214b1a5-a7af-487e-ac86-98b309e5e1be" />
-
 
 ````mermaid
 flowchart TD
@@ -107,25 +105,4 @@ flowchart TD
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---------------
