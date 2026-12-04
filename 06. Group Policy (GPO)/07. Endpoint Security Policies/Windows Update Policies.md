@@ -317,16 +317,17 @@ So in this I login to my user **Ronaldo**:
 
 
 
-In this open **Command Prompt** as **Admin** and enter admin credential:
+In this open **PowerShell** as **Admin** and enter admin credential:
 
 <img width="450" height="550" alt="image" src="https://github.com/user-attachments/assets/24b8d55f-a145-4dd0-b1e4-cf0428c14e36" />
 
 
 Then enter:
-````cmd
+````ps1
 gpupdate /force
 ````
 
+<img width="471" height="141" alt="image" src="https://github.com/user-attachments/assets/49069f16-7df4-43b0-acad-2ddf5703fa68" />
 
 
 
@@ -334,108 +335,38 @@ gpupdate /force
 ### Verify the applied GPO
 
 Enter:
-````cmd
+````ps1
 gpresult /scope computer /r
 ````
+<img width="792" height="862" alt="image" src="https://github.com/user-attachments/assets/d8eeabda-aac1-4ace-aa4a-888331719440" />
 
 
-Under Applied Group Policy Objects, check for:
 
+Now we got successful.
 
 
 
 
+### Check all Windows Update settings 
 
 
+Press `Windows + I`, then select **Windows Update**:
 
+<img width="1917" height="842" alt="image" src="https://github.com/user-attachments/assets/8d086df7-6667-4011-88c0-fe127c87c298" />
 
 
+<img width="1917" height="891" alt="image" src="https://github.com/user-attachments/assets/21a93190-ce64-422b-b49d-472a100ccce7" />
 
 
+<img width="1916" height="857" alt="image" src="https://github.com/user-attachments/assets/1517b9c1-d882-40c5-9040-8a2274037843" />
 
 
 
+Now we got successful to onfigure **Windows Update Policy**.
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---------
 
 
