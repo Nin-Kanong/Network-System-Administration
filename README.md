@@ -7,7 +7,7 @@ A hands-on enterprise infrastructure lab focused on deploying, managing, securin
 
 ## **Infrastructure Architecture**
 
-````mermiad
+````mermaid
 flowchart TB
     HOST["💻 Host Machine | Windows 11"]
 
