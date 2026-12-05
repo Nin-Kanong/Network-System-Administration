@@ -1,6 +1,6 @@
 <h1 align="center"> Network & System Administration </h1>
 
-<img width="1024" height="800" alt="image" src="https://github.com/user-attachments/assets/531da45c-f365-4909-ade6-f6db0d1e8f6f" />
+<img width="1024" height="550" alt="image" src="https://github.com/user-attachments/assets/531da45c-f365-4909-ade6-f6db0d1e8f6f" />
 
 
 ---
