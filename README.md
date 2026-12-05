@@ -1,5 +1,9 @@
 <h1 align="center"> Network & System Administration </h1>
 
+<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/531da45c-f365-4909-ade6-f6db0d1e8f6f" />
+
+
+---
 
 `Windows Server 2025` · `Active Directory` · `Network Services` · `Infrastructure Security`
 
