@@ -108,8 +108,6 @@ flowchart TB
 
 Network Engineering & Security | System Administration | Cybersecurity
 
-[GitHub Portfolio](https://github.com/Nin-Kanong?utm_source=chatgpt.com)
-
 *Building practical skills. Securing infrastructure. Solving real-world IT challenges.*
 
 ----
