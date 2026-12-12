@@ -106,11 +106,20 @@ flowchart TB
 | Troubleshooting    | Network, system and service diagnostics      |
 
 
-## **Author**
 
-**Nin-Kanong**
+---
+
+
+## Acknowledgments
+
+**Lecturer:** Samnang Mech
+
+## Author
+
+**Nin Kanong (k4n0ng)**
 
 Network Engineering & Security | System Administration | Cybersecurity
+
 
 *Building practical skills. Securing infrastructure. Solving real-world IT challenges.*
 
