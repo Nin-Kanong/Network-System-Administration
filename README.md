@@ -120,9 +120,9 @@ flowchart TB
 
 Network Engineering & Security | System Administration | Cybersecurity
 
-
-<img width="165" height="294" alt="Black_Cat" src="https://github.com/user-attachments/assets/9387a62d-d350-41e3-a52c-3aeedb0a3459" />
-
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/9387a62d-d350-41e3-a52c-3aeedb0a3459" alt="Black_Cat" width="165" height="294" />
+</p>
 
 *Building practical skills. Securing infrastructure. Solving real-world IT challenges.*
 
