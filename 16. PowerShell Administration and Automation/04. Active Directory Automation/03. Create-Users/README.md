@@ -678,3 +678,249 @@ Now we got successful all.
 
 
 -----
+
+
+
+
+So in this I want strcutre like this:
+
+```
+netlab.com
+│
+├── Builtin
+├── Computers
+├── Domain Controllers
+├── ForeignSecurityPrincipals
+├── Managed Service Accounts
+│
+├── NetLab Company
+│   │
+│   └── Staff
+│       ├── Compliance
+│       ├── Finance
+│       ├── HR
+│       ├── IT
+│       ├── Marketing
+│       └── Sales
+│
+└── Users
+```
+
+**Fix it using one PowerShell script**
+
+The script will:
+- Create ``NetLab Company`` if it does not exist.
+- Create `Staff`` inside it.
+- Move our existing six department OUs into Staff.
+- Preserve all 18 existing user accounts.
+- Enable accidental-deletion protection on the department OUs.
+
+<img width="696" height="442" alt="image" src="https://github.com/user-attachments/assets/4f181872-023a-425e-a4d8-c17e4c897678" />
+
+
+
+Then open **PowerShell** oon **Windows Server**:
+```ps1
+Import-Module ActiveDirectory
+
+$BaseDN = (Get-ADDomain).DistinguishedName
+
+# Display department OUs at the domain root
+Get-ADOrganizationalUnit `
+    -SearchBase $BaseDN `
+    -SearchScope OneLevel `
+    -Filter * |
+Select-Object Name, DistinguishedName
+```
+
+<img width="861" height="515" alt="image" src="https://github.com/user-attachments/assets/02336768-452d-40b6-89e4-49b69a253bb6" />
+
+
+
+
+Then Move all six departments directly into Staff
+
+```ps1
+# ============================================
+# NETLAB COMPANY - FINAL OU STRUCTURE
+# ============================================
+
+Import-Module ActiveDirectory -ErrorAction Stop
+
+# Get domain information
+$BaseDN = (Get-ADDomain).DistinguishedName
+
+# Get existing company OU
+$CompanyDN = "OU=NetLab Company,$BaseDN"
+
+$Company = Get-ADOrganizationalUnit `
+    -Identity $CompanyDN `
+    -ErrorAction Stop
+
+# Get existing Staff OU
+$StaffDN = "OU=Staff,$($Company.DistinguishedName)"
+
+$Staff = Get-ADOrganizationalUnit `
+    -Identity $StaffDN `
+    -ErrorAction Stop
+
+# Department names
+$Departments = @(
+    "Compliance",
+    "Finance",
+    "HR",
+    "IT",
+    "Marketing",
+    "Sales"
+)
+
+# Prepare and validate all moves before making changes
+$MoveList = foreach ($Department in $Departments) {
+
+    $SourceDN = "OU=$Department,$BaseDN"
+    $TargetDN = "OU=$Department,$StaffDN"
+
+    $Source = Get-ADOrganizationalUnit `
+        -Identity $SourceDN `
+        -ErrorAction SilentlyContinue
+
+    $Target = Get-ADOrganizationalUnit `
+        -Identity $TargetDN `
+        -ErrorAction SilentlyContinue
+
+    if ($Source -and $Target) {
+        throw "Duplicate OU detected: $Department"
+    }
+
+    if (-not $Source -and -not $Target) {
+        throw "Department OU missing: $Department"
+    }
+
+    if ($Target) {
+        Write-Host "$Department is already in Staff." `
+            -ForegroundColor Yellow
+    }
+    else {
+        [PSCustomObject]@{
+            Department = $Department
+            Source = $Source
+            TargetDN = $TargetDN
+        }
+    }
+}
+
+# Display planned changes
+Write-Host "`n===== DEPARTMENTS TO MOVE =====" `
+    -ForegroundColor Cyan
+
+$MoveList |
+    Select-Object Department |
+    Format-Table -AutoSize
+
+# Require confirmation
+$ConfirmMove = Read-Host "Type MOVE to continue"
+
+if ($ConfirmMove -cne "MOVE") {
+    Write-Host "Operation cancelled." -ForegroundColor Yellow
+    return
+}
+
+# Move existing department OUs
+foreach ($Item in $MoveList) {
+
+    $Department = $Item.Department
+    $SourceDN = $Item.Source.DistinguishedName
+    $TargetDN = $Item.TargetDN
+
+    try {
+
+        # Disable accidental deletion protection
+        Set-ADOrganizationalUnit `
+            -Identity $SourceDN `
+            -ProtectedFromAccidentalDeletion $false `
+            -ErrorAction Stop
+
+        # Move the complete OU, including its contents
+        Move-ADObject `
+            -Identity $SourceDN `
+            -TargetPath $Staff.DistinguishedName `
+            -Confirm:$false `
+            -ErrorAction Stop
+
+        # Protect the OU again after moving
+        Set-ADOrganizationalUnit `
+            -Identity $TargetDN `
+            -ProtectedFromAccidentalDeletion $true `
+            -ErrorAction Stop
+
+        Write-Host "Successfully moved: $Department" `
+            -ForegroundColor Green
+    }
+    catch {
+
+        Write-Host "Problem moving $Department : $_" `
+            -ForegroundColor Red
+
+        # Restore protection at whichever location it now occupies
+        $AtTarget = Get-ADOrganizationalUnit `
+            -Identity $TargetDN `
+            -ErrorAction SilentlyContinue
+
+        if ($AtTarget) {
+            Set-ADOrganizationalUnit `
+                -Identity $TargetDN `
+                -ProtectedFromAccidentalDeletion $true
+        }
+        else {
+            $AtSource = Get-ADOrganizationalUnit `
+                -Identity $SourceDN `
+                -ErrorAction SilentlyContinue
+
+            if ($AtSource) {
+                Set-ADOrganizationalUnit `
+                    -Identity $SourceDN `
+                    -ProtectedFromAccidentalDeletion $true
+            }
+        }
+
+        throw
+    }
+}
+
+Write-Host "`nOU RESTRUCTURING COMPLETED." `
+    -ForegroundColor Green
+```
+
+Then when promt shwo type:
+```
+MOVE
+```
+
+
+<img width="822" height="867" alt="image" src="https://github.com/user-attachments/assets/4c075d24-a1fb-418f-b17a-f1a44c4c976f" />
+
+
+
+<img width="885" height="883" alt="image" src="https://github.com/user-attachments/assets/037d5053-0022-47e4-9e3a-135be3cc44ca" />
+
+
+Now we completed.
+
+
+---
+
+
+
+
+Then go to **ADUC**:
+
+
+<img width="940" height="475" alt="image" src="https://github.com/user-attachments/assets/c61a9075-e956-40da-a3df-d6db33a1dd3d" />
+
+
+
+Now we got successful.
+
+
+----
+
