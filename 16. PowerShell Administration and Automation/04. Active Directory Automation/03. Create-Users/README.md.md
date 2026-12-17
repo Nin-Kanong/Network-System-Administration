@@ -529,16 +529,53 @@ In this
 ## Automate PowerShell
 
 
-In this I was input my powershell script into please you can download:
+In this I was input my powershell script into please you can download: https://github.com/Nin-Kanong/Network-System-Administration/blob/main/16.%20PowerShell%20Administration%20and%20Automation/04.%20Active%20Directory%20Automation/03.%20Create-Users/Create-Users-Interactive.ps1
 
 
 
+Then in this I download it to my **Windows Server**:
+
+<img width="966" height="618" alt="image" src="https://github.com/user-attachments/assets/7bff23eb-7170-4b08-b998-92f32a7a7da3" />
 
 
 
+<img width="1397" height="681" alt="image" src="https://github.com/user-attachments/assets/768fc79e-cc1a-4781-ab97-1f023ce35644" />
 
 
 
+Then execute it:
+```ps1
+Set-ExecutionPolicy -Scope Process Bypass -Force
+```
+
+<img width="817" height="87" alt="image" src="https://github.com/user-attachments/assets/51c370af-a96e-45db-8833-8c5dbc5c1a08" />
+
+
+```ps1
+& "$env:USERPROFILE\Desktop\Create-Users-Interactive.ps1"
+```
+
+Then select our user that we want to create:
+
+
+<img width="1886" height="880" alt="image" src="https://github.com/user-attachments/assets/f4c1191b-74ad-4718-80e2-4232e610737a" />
+
+
+
+<img width="1601" height="801" alt="image" src="https://github.com/user-attachments/assets/9dc0d5d0-956c-4dda-a33c-a9f5660d521a" />
+
+
+The script asks:
+```
+New accounts to create: 18
+
+Type CREATE to continue:
+```
+
+Type:
+```
+CREATE
+```
 
 
 
