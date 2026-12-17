@@ -1,3 +1,5 @@
+<h1 align="center"> Create-Groups </h1>
+
 
 
 ---
@@ -222,29 +224,14 @@ Then excute it:
 <img width="1207" height="700" alt="image" src="https://github.com/user-attachments/assets/5ff49dd6-83f4-408c-bd93-4d529bfcda03" />
 
 
+
+
+
+Then go to:
+
+<img width="753" height="386" alt="image" src="https://github.com/user-attachments/assets/cf72ba36-62a9-486f-9454-24a45f3ffcb6" />
+
+
+Now we got successful.
+
 -----------
-
-
-
-
-## Assign permissions to your shared folders
-
-
-Save script as `Assign-Department-Permissions.ps1`.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
