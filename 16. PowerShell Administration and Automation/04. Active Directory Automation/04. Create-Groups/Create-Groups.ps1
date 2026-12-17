@@ -1,192 +1,76 @@
 # ==================================================
-# NETLAB COMPANY - ACTIVE DIRECTORY GROUP MANAGEMENT
-# AGDLP IMPLEMENTATION
-# Windows Server 2025
+# NETLAB COMPANY - GROUP CREATION AND AGDLP
 # ==================================================
 
 $ErrorActionPreference = "Stop"
-
 Import-Module ActiveDirectory -ErrorAction Stop
 
-# ------------------------------------------
-# 1. DOMAIN CONFIGURATION
-# ------------------------------------------
-
+# 1. Locate the existing OUs
 $Domain = Get-ADDomain -ErrorAction Stop
 $BaseDN = $Domain.DistinguishedName
+$NetBIOS = $Domain.NetBIOSName
 
-$CompanyDN = "OU=NetLab Company,$BaseDN"
-$StaffDN = "OU=Staff,$CompanyDN"
+$Company = Get-ADOrganizationalUnit `
+    -Identity "OU=NetLab Company,$BaseDN" `
+    -ErrorAction Stop
 
-$GroupsDN = "OU=Groups,$CompanyDN"
-$OldGroupsDN = "OU=Groups,$StaffDN"
+$GroupsOU = Get-ADOrganizationalUnit `
+    -Identity "OU=Groups,$($Company.DistinguishedName)" `
+    -ErrorAction Stop
 
-$GlobalOU = "OU=Global Groups,$GroupsDN"
-$DomainLocalOU = "OU=Domain Local Groups,$GroupsDN"
+$GlobalOU = Get-ADOrganizationalUnit `
+    -Identity "OU=Global Groups,$($GroupsOU.DistinguishedName)" `
+    -ErrorAction Stop
 
-# Verify main OUs
-Get-ADOrganizationalUnit -Identity $CompanyDN -ErrorAction Stop |
-    Out-Null
+$DomainLocalOU = Get-ADOrganizationalUnit `
+    -Identity "OU=Domain Local Groups,$($GroupsOU.DistinguishedName)" `
+    -ErrorAction Stop
 
-Get-ADOrganizationalUnit -Identity $StaffDN -ErrorAction Stop |
-    Out-Null
-
-# ------------------------------------------
-# 2. FIX GROUPS OU LOCATION
-# ------------------------------------------
-
-$OldGroups = Get-ADOrganizationalUnit `
-    -Identity $OldGroupsDN `
-    -ErrorAction SilentlyContinue
-
-$ExistingGroups = Get-ADOrganizationalUnit `
-    -Identity $GroupsDN `
-    -ErrorAction SilentlyContinue
-
-if ($OldGroups -and $ExistingGroups) {
-    throw "Groups OUs exist in both locations. Resolve duplicates manually."
-}
-
-if ($OldGroups) {
-
-    if ($OldGroups.ProtectedFromAccidentalDeletion) {
-        Set-ADOrganizationalUnit `
-            -Identity $OldGroupsDN `
-            -ProtectedFromAccidentalDeletion $false
-    }
-
-    Move-ADObject `
-        -Identity $OldGroupsDN `
-        -TargetPath $CompanyDN `
-        -Confirm:$false `
-        -ErrorAction Stop
-
-    Write-Host "Moved Groups OU beside Staff." -ForegroundColor Green
-}
-elseif (-not $ExistingGroups) {
-
-    New-ADOrganizationalUnit `
-        -Name "Groups" `
-        -Path $CompanyDN `
-        -ProtectedFromAccidentalDeletion $true `
-        -ErrorAction Stop
-
-    Write-Host "Created Groups OU." -ForegroundColor Green
-}
-
-# Reprotect Groups OU
-Set-ADOrganizationalUnit `
-    -Identity $GroupsDN `
-    -ProtectedFromAccidentalDeletion $true
-
-# ------------------------------------------
-# 3. CREATE CHILD GROUP OUs
-# ------------------------------------------
-
-foreach ($Name in @("Global Groups", "Domain Local Groups")) {
-
-    $Path = "OU=$Name,$GroupsDN"
-
-    $ExistingOU = Get-ADOrganizationalUnit `
-        -Identity $Path `
-        -ErrorAction SilentlyContinue
-
-    if (-not $ExistingOU) {
-
-        New-ADOrganizationalUnit `
-            -Name $Name `
-            -Path $GroupsDN `
-            -ProtectedFromAccidentalDeletion $true `
-            -ErrorAction Stop
-
-        Write-Host "Created OU: $Name" -ForegroundColor Green
-    }
-}
-
-# ------------------------------------------
-# 4. DEFINE GLOBAL GROUP MEMBERS
-# ------------------------------------------
-
+# 2. Exact Global Group membership
 $GlobalGroups = [ordered]@{
 
-    GG_HR = @(
-        "raphael.varane",
-        "pepe"
-    )
+    GG_HR = @("raphael.varane","pepe")
 
-    GG_IT = @(
-        "cristiano.ronaldo",
-        "gareth.bale"
-    )
+    GG_IT = @("cristiano.ronaldo","gareth.bale")
 
-    GG_Finance = @(
-        "luka.modric",
-        "dani.carvajal"
-    )
+    GG_Finance = @("luka.modric","dani.carvajal")
 
-    GG_Compliance = @(
-        "casemiro",
-        "karim.benzema"
-    )
+    GG_Compliance = @("casemiro","karim.benzema")
 
-    GG_Marketing = @(
-        "lucas.vazquez",
-        "kylian.mbappe"
-    )
+    GG_Marketing = @("lucas.vazquez","kylian.mbappe")
 
-    GG_Sales = @(
-        "yan.diomande",
-        "james.rodriguez"
-    )
+    GG_Sales = @("yan.diomande","james.rodriguez")
 
     GG_General = @(
-        "raphael.varane",
-        "pepe",
-        "cristiano.ronaldo",
-        "gareth.bale",
-        "luka.modric",
-        "dani.carvajal",
-        "casemiro",
-        "karim.benzema",
-        "lucas.vazquez",
-        "kylian.mbappe",
-        "yan.diomande",
-        "james.rodriguez"
+        "raphael.varane","pepe",
+        "cristiano.ronaldo","gareth.bale",
+        "luka.modric","dani.carvajal",
+        "casemiro","karim.benzema",
+        "lucas.vazquez","kylian.mbappe",
+        "yan.diomande","james.rodriguez"
     )
 
     GG_Management = @(
-        "sergio.ramos",
-        "marcelo.vieira",
-        "keylor.navas",
-        "toni.kroos",
-        "mesut.ozil",
-        "zinedine.zidane"
+        "sergio.ramos","marcelo.vieira",
+        "keylor.navas","toni.kroos",
+        "mesut.ozil","zinedine.zidane"
     )
 }
 
-# ------------------------------------------
-# 5. DEFINE DOMAIN LOCAL GROUPS
-# ------------------------------------------
-
+# 3. Domain Local nesting
 $DomainLocalGroups = [ordered]@{
-
-    DL_HR_Modify = "GG_HR"
-    DL_IT_Modify = "GG_IT"
-    DL_Finance_Modify = "GG_Finance"
+    DL_HR_Modify         = "GG_HR"
+    DL_IT_Modify         = "GG_IT"
+    DL_Finance_Modify    = "GG_Finance"
     DL_Compliance_Modify = "GG_Compliance"
-    DL_Marketing_Modify = "GG_Marketing"
-    DL_Sales_Modify = "GG_Sales"
-    DL_General_Modify = "GG_General"
+    DL_Marketing_Modify  = "GG_Marketing"
+    DL_Sales_Modify      = "GG_Sales"
+    DL_General_Modify    = "GG_General"
     DL_Management_Modify = "GG_Management"
 }
 
-# ------------------------------------------
-# 6. VALIDATE ALL USER ACCOUNTS
-# ------------------------------------------
-
-Write-Host "`nValidating AD users..." -ForegroundColor Cyan
-
-$ResolvedUsers = @{}
+# 4. Validate all 18 accounts before changing groups
+$UserCache = @{}
 
 $AllUsernames = @(
     $GlobalGroups.Values |
@@ -194,106 +78,130 @@ $AllUsernames = @(
         Sort-Object -Unique
 )
 
+if ($AllUsernames.Count -ne 18) {
+    throw "Expected exactly 18 unique employee accounts."
+}
+
 foreach ($Username in $AllUsernames) {
 
-    $User = Get-ADUser `
+    $UserCache[$Username] = Get-ADUser `
         -Identity $Username `
         -ErrorAction Stop
-
-    $ResolvedUsers[$Username] = $User
-
-    Write-Host "Verified: $Username" -ForegroundColor Green
 }
 
-if ($ResolvedUsers.Count -ne 18) {
-    throw "Expected 18 employees, found $($ResolvedUsers.Count)."
-}
+Write-Host "Verified all 18 users." -ForegroundColor Green
 
-Write-Host "All 18 accounts verified." -ForegroundColor Green
+# 5. Helper: create or find groups
+function Ensure-LabGroup {
 
-# ------------------------------------------
-# 7. CREATE OR VERIFY GLOBAL GROUPS
-# ------------------------------------------
-
-foreach ($GroupName in $GlobalGroups.Keys) {
-
-    $Existing = @(
-        Get-ADGroup `
-            -LDAPFilter "(sAMAccountName=$GroupName)" `
-            -SearchBase $BaseDN `
-            -SearchScope Subtree
+    param(
+        [string]$Name,
+        [ValidateSet("Global","DomainLocal")]
+        [string]$Scope,
+        [string]$TargetOU
     )
 
-    if ($Existing.Count -gt 1) {
-        throw "Duplicate AD group: $GroupName"
+    $Matches = @(
+        Get-ADGroup `
+            -LDAPFilter "(sAMAccountName=$Name)" `
+            -SearchBase $BaseDN `
+            -SearchScope Subtree `
+            -ErrorAction Stop
+    )
+
+    if ($Matches.Count -gt 1) {
+        throw "Duplicate group accounts found: $Name"
     }
 
-    if ($Existing.Count -eq 0) {
+    if ($Matches.Count -eq 0) {
 
         New-ADGroup `
-            -Name $GroupName `
-            -SamAccountName $GroupName `
-            -GroupScope Global `
+            -Name $Name `
+            -SamAccountName $Name `
+            -GroupScope $Scope `
             -GroupCategory Security `
-            -Path $GlobalOU `
-            -Description "NETLAB Global Security Group" `
+            -Path $TargetOU `
+            -Description "NETLAB $Scope Security Group" `
             -ErrorAction Stop
 
-        Write-Host "Created: $GroupName" -ForegroundColor Green
+        Write-Host "Created: $Name" -ForegroundColor Green
     }
     else {
 
-        $Group = $Existing[0]
+        $Group = $Matches[0]
 
-        if ($Group.GroupScope -ne "Global" -or
-            $Group.GroupCategory -ne "Security") {
+        if ($Group.GroupScope.ToString() -ne $Scope -or
+            $Group.GroupCategory.ToString() -ne "Security") {
 
-            throw "Incorrect group configuration: $GroupName"
+            throw "Incorrect group scope or type: $Name"
         }
 
-        if ($Group.DistinguishedName -ine "CN=$GroupName,$GlobalOU") {
+        $ExpectedParent = $Group.DistinguishedName.Substring(
+            $Group.DistinguishedName.IndexOf(",") + 1
+        )
+
+        if ($ExpectedParent -ine $TargetOU) {
 
             Move-ADObject `
                 -Identity $Group.DistinguishedName `
-                -TargetPath $GlobalOU `
+                -TargetPath $TargetOU `
                 -ErrorAction Stop
         }
 
-        Write-Host "Verified: $GroupName" -ForegroundColor Yellow
+        Write-Host "Verified: $Name" -ForegroundColor Yellow
     }
+
+    return Get-ADGroup -Identity $Name -ErrorAction Stop
 }
 
-# ------------------------------------------
-# 8. ASSIGN USERS TO GLOBAL GROUPS
-# ------------------------------------------
+# 6. Create or verify the eight Global Groups
+$GlobalGroupObjects = @{}
 
+foreach ($Name in $GlobalGroups.Keys) {
+
+    $GlobalGroupObjects[$Name] = Ensure-LabGroup `
+        -Name $Name `
+        -Scope "Global" `
+        -TargetOU $GlobalOU.DistinguishedName
+}
+
+# 7. Create or verify the eight Domain Local Groups
+$DomainLocalObjects = @{}
+
+foreach ($Name in $DomainLocalGroups.Keys) {
+
+    $DomainLocalObjects[$Name] = Ensure-LabGroup `
+        -Name $Name `
+        -Scope "DomainLocal" `
+        -TargetOU $DomainLocalOU.DistinguishedName
+}
+
+# 8. Add missing users to Global Groups
 foreach ($GroupName in $GlobalGroups.Keys) {
 
-    $Group = Get-ADGroup `
-        -Identity $GroupName `
-        -ErrorAction Stop
+    $Group = $GlobalGroupObjects[$GroupName]
 
-    $CurrentMembers = @(
+    $ExistingSIDs = @(
         Get-ADGroupMember -Identity $Group |
             ForEach-Object { $_.SID.Value }
     )
 
-    $ToAdd = @(
+    $MissingMembers = @(
         foreach ($Username in $GlobalGroups[$GroupName]) {
 
-            $User = $ResolvedUsers[$Username]
+            $User = $UserCache[$Username]
 
-            if ($User.SID.Value -notin $CurrentMembers) {
+            if ($User.SID.Value -notin $ExistingSIDs) {
                 $User
             }
         }
     )
 
-    if ($ToAdd.Count -gt 0) {
+    if ($MissingMembers.Count -gt 0) {
 
         Add-ADGroupMember `
             -Identity $Group `
-            -Members $ToAdd `
+            -Members $MissingMembers `
             -ErrorAction Stop
     }
 
@@ -301,111 +209,44 @@ foreach ($GroupName in $GlobalGroups.Keys) {
         -ForegroundColor Green
 }
 
-# ------------------------------------------
-# 9. CREATE OR VERIFY DOMAIN LOCAL GROUPS
-# ------------------------------------------
+# 9. Nest Global Groups into Domain Local Groups
+foreach ($DLName in $DomainLocalGroups.Keys) {
 
-foreach ($GroupName in $DomainLocalGroups.Keys) {
+    $GGName = $DomainLocalGroups[$DLName]
 
-    $Existing = @(
-        Get-ADGroup `
-            -LDAPFilter "(sAMAccountName=$GroupName)" `
-            -SearchBase $BaseDN `
-            -SearchScope Subtree
-    )
+    $GG = $GlobalGroupObjects[$GGName]
+    $DL = $DomainLocalObjects[$DLName]
 
-    if ($Existing.Count -gt 1) {
-        throw "Duplicate AD group: $GroupName"
-    }
-
-    if ($Existing.Count -eq 0) {
-
-        New-ADGroup `
-            -Name $GroupName `
-            -SamAccountName $GroupName `
-            -GroupScope DomainLocal `
-            -GroupCategory Security `
-            -Path $DomainLocalOU `
-            -Description "NETLAB Domain Local Permission Group" `
-            -ErrorAction Stop
-
-        Write-Host "Created: $GroupName" -ForegroundColor Green
-    }
-    else {
-
-        $Group = $Existing[0]
-
-        if ($Group.GroupScope -ne "DomainLocal" -or
-            $Group.GroupCategory -ne "Security") {
-
-            throw "Incorrect group configuration: $GroupName"
-        }
-
-        if ($Group.DistinguishedName -ine "CN=$GroupName,$DomainLocalOU") {
-
-            Move-ADObject `
-                -Identity $Group.DistinguishedName `
-                -TargetPath $DomainLocalOU `
-                -ErrorAction Stop
-        }
-
-        Write-Host "Verified: $GroupName" -ForegroundColor Yellow
-    }
-}
-
-# ------------------------------------------
-# 10. NEST GLOBAL GROUPS
-# ------------------------------------------
-
-foreach ($DLGroup in $DomainLocalGroups.Keys) {
-
-    $GGGroup = $DomainLocalGroups[$DLGroup]
-
-    $GlobalObject = Get-ADGroup `
-        -Identity $GGGroup `
-        -ErrorAction Stop
-
-    $DomainLocalObject = Get-ADGroup `
-        -Identity $DLGroup `
-        -ErrorAction Stop
-
-    $CurrentMembers = @(
-        Get-ADGroupMember -Identity $DomainLocalObject |
+    $CurrentSIDs = @(
+        Get-ADGroupMember -Identity $DL |
             ForEach-Object { $_.SID.Value }
     )
 
-    if ($GlobalObject.SID.Value -notin $CurrentMembers) {
+    if ($GG.SID.Value -notin $CurrentSIDs) {
 
         Add-ADGroupMember `
-            -Identity $DomainLocalObject `
-            -Members $GlobalObject `
+            -Identity $DL `
+            -Members $GG `
             -ErrorAction Stop
     }
 
-    Write-Host "$GGGroup -> $DLGroup" -ForegroundColor Green
+    Write-Host "$GGName -> $DLName" -ForegroundColor Green
 }
 
-# ------------------------------------------
-# 11. FINAL VERIFICATION
-# ------------------------------------------
-
+# 10. Final verification
 Write-Host "`n===== GLOBAL GROUPS =====" -ForegroundColor Cyan
 
-Get-ADGroup `
-    -SearchBase $GlobalOU `
-    -SearchScope OneLevel `
-    -Filter * |
+Get-ADGroup -SearchBase $GlobalOU.DistinguishedName `
+    -SearchScope OneLevel -Filter * |
 Select-Object Name, GroupScope, GroupCategory |
 Format-Table -AutoSize
 
 Write-Host "`n===== DOMAIN LOCAL GROUPS =====" -ForegroundColor Cyan
 
-Get-ADGroup `
-    -SearchBase $DomainLocalOU `
-    -SearchScope OneLevel `
-    -Filter * |
+Get-ADGroup -SearchBase $DomainLocalOU.DistinguishedName `
+    -SearchScope OneLevel -Filter * |
 Select-Object Name, GroupScope, GroupCategory |
 Format-Table -AutoSize
 
-Write-Host "`n===== GROUP OPERATION COMPLETED =====" `
+Write-Host "`n===== GROUP CREATION COMPLETED =====" `
     -ForegroundColor Green
