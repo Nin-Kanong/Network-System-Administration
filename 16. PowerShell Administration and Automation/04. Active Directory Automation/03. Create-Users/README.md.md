@@ -51,197 +51,460 @@ James Rodriguez,James,Rodriguez,james.rodriguez,Sales,Employee,@R0dr1gu3z
 
 
 ```ps1
-#requires -Modules ActiveDirectory
-# Windows Server 2025 | NETLAB.COM | Bulk user provisioning from CSV
-# LAB ONLY: Users.csv contains plain-text test passwords. Keep it private.
+# ============================================================
+# PROJECT: NETLAB COMPANY
+# SCRIPT : Create-Users.ps1
+# PURPOSE: CSV-Based Active Directory User Automation
+# DOMAIN : netlab.com
+# SERVER : DC01
+# SHELL  : Windows PowerShell 5.1
+# ============================================================
 
-Set-StrictMode -Version Latest
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = "Stop"
 
-try {
-    Import-Module ActiveDirectory -ErrorAction Stop
+# ------------------------------------------------------------
+# 1. CONFIGURATION
+# ------------------------------------------------------------
 
-    # The script is stored in <project-root>\Scripts\02-ActiveDirectory.
-    $ProjectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-    $CsvPath = Join-Path $ProjectRoot 'CSV\Users.csv'
+$CsvPath = "C:\AD-Automation\users.csv"
+$ReportPath = "C:\AD-Automation\User-Creation-Report.csv"
 
-    if (-not (Test-Path -LiteralPath $CsvPath -PathType Leaf)) {
-        throw "CSV file not found: $CsvPath"
+# Existing test accounts will have their passwords reset
+# to the values in users.csv when this is TRUE.
+$ResetExistingPasswords = $true
+
+$Departments = @(
+    "HR",
+    "IT",
+    "Compliance",
+    "Finance",
+    "Marketing",
+    "Sales"
+)
+
+# ------------------------------------------------------------
+# 2. LOAD ACTIVE DIRECTORY MODULE
+# ------------------------------------------------------------
+
+Import-Module ActiveDirectory -ErrorAction Stop
+
+$Domain = Get-ADDomain -ErrorAction Stop
+
+if ($Domain.DNSRoot -ne "netlab.com") {
+    throw "Incorrect domain. Expected netlab.com."
+}
+
+$DomainDN = $Domain.DistinguishedName
+$DomainDNS = $Domain.DNSRoot
+
+Write-Host "`n======================================" -ForegroundColor Cyan
+Write-Host " NETLAB ACTIVE DIRECTORY AUTOMATION" -ForegroundColor Cyan
+Write-Host "======================================" -ForegroundColor Cyan
+
+Write-Host "Domain : $DomainDNS"
+Write-Host "Server : $env:COMPUTERNAME"
+
+# ------------------------------------------------------------
+# 3. IMPORT CSV
+# ------------------------------------------------------------
+
+if (-not (Test-Path -LiteralPath $CsvPath)) {
+    throw "CSV file not found: $CsvPath"
+}
+
+$Users = @(Import-Csv -LiteralPath $CsvPath)
+
+if ($Users.Count -ne 18) {
+    throw "Expected 18 users, found $($Users.Count)."
+}
+
+# ------------------------------------------------------------
+# 4. VALIDATE CSV HEADERS
+# ------------------------------------------------------------
+
+$RequiredColumns = @(
+    "FirstName",
+    "LastName",
+    "FullName",
+    "SamAccountName",
+    "Department",
+    "JobTitle",
+    "InitialPassword"
+)
+
+$ActualColumns = @($Users[0].PSObject.Properties.Name)
+
+foreach ($Column in $RequiredColumns) {
+
+    if ($Column -notin $ActualColumns) {
+        throw "Missing CSV column: $Column"
+    }
+}
+
+# ------------------------------------------------------------
+# 5. VALIDATE USER DATA
+# ------------------------------------------------------------
+
+$Duplicates = @(
+    $Users |
+    Group-Object SamAccountName |
+    Where-Object Count -gt 1
+)
+
+if ($Duplicates.Count -gt 0) {
+    throw "Duplicate usernames found in CSV."
+}
+
+foreach ($User in $Users) {
+
+    if (
+        [string]::IsNullOrWhiteSpace($User.FirstName) -or
+        [string]::IsNullOrWhiteSpace($User.FullName) -or
+        [string]::IsNullOrWhiteSpace($User.SamAccountName) -or
+        [string]::IsNullOrWhiteSpace($User.Department) -or
+        [string]::IsNullOrWhiteSpace($User.JobTitle) -or
+        [string]::IsNullOrWhiteSpace($User.InitialPassword)
+    ) {
+        throw "Missing required data for a CSV user."
     }
 
-    $Domain = Get-ADDomain -ErrorAction Stop
-    if ($Domain.DNSRoot -ne 'netlab.com') {
-        throw "Connected domain is '$($Domain.DNSRoot)', not netlab.com. Stopping."
+    if (
+        $User.SamAccountName.Length -gt 20 -or
+        $User.SamAccountName -notmatch '^[a-zA-Z0-9._-]+$'
+    ) {
+        throw "Invalid username: $($User.SamAccountName)"
     }
 
-    $Users = @(Import-Csv -LiteralPath $CsvPath -ErrorAction Stop)
-    if ($Users.Count -ne 18) {
-        throw "Expected 18 CSV records; found $($Users.Count). Check Users.csv before continuing."
+    if ($User.Department -notin $Departments) {
+        throw "Unknown department: $($User.Department)"
     }
 
-    $RequiredColumns = @(
-        'FullName', 'GivenName', 'Surname', 'SamAccountName',
-        'Department', 'Title', 'InitialPassword'
-    )
-    $ActualColumns = @($Users[0].PSObject.Properties.Name)
-    $MissingColumns = @($RequiredColumns | Where-Object { $_ -notin $ActualColumns })
-    if ($MissingColumns.Count -gt 0) {
-        throw "Missing CSV columns: $($MissingColumns -join ', ')"
+    if ($User.JobTitle -notin @("Manager", "Employee")) {
+        throw "Invalid job title: $($User.JobTitle)"
     }
 
-    $AllowedDepartments = @('HR', 'IT', 'Compliance', 'Finance', 'Marketing', 'Sales')
+}
+
+# ------------------------------------------------------------
+# 6. CHECK DOMAIN PASSWORD POLICY
+# ------------------------------------------------------------
+
+$PasswordPolicy = Get-ADDefaultDomainPasswordPolicy
+
+Write-Host "`nPassword Policy:" -ForegroundColor Cyan
+Write-Host "Minimum length: $($PasswordPolicy.MinPasswordLength)"
+Write-Host "Complexity: $($PasswordPolicy.ComplexityEnabled)"
+
+$ShortPasswords = @(
+    $Users |
+    Where-Object {
+        $_.InitialPassword.Length -lt $PasswordPolicy.MinPasswordLength
+    }
+)
+
+if ($ShortPasswords.Count -gt 0) {
+
+    Write-Host "`nPasswords below domain minimum:" -ForegroundColor Red
+
+    $ShortPasswords |
+    Select-Object SamAccountName,
+        @{Name="Length"; Expression={$_.InitialPassword.Length}} |
+    Format-Table -AutoSize
+
+    throw "Password validation failed. No accounts have been processed."
+}
+
+if ($PasswordPolicy.ComplexityEnabled) {
+
     foreach ($User in $Users) {
-        foreach ($Field in @('FullName', 'GivenName', 'SamAccountName', 'Department', 'Title', 'InitialPassword')) {
-            if ([string]::IsNullOrWhiteSpace([string]$User.$Field)) {
-                throw "A required field '$Field' is blank for a CSV record."
-            }
-        }
-        if ($User.Department -notin $AllowedDepartments) {
-            throw "Unsupported department '$($User.Department)' for $($User.SamAccountName)."
-        }
-        if ($User.SamAccountName.Length -gt 20 -or $User.SamAccountName -notmatch '^[a-zA-Z0-9._-]+$') {
-            throw "Invalid sAMAccountName: $($User.SamAccountName)"
-        }
-        if ($User.InitialPassword.Length -lt 1) {
-            throw "An initial password is missing for $($User.SamAccountName)."
+
+        $Password = $User.InitialPassword
+        $Types = 0
+
+        if ($Password -cmatch '[A-Z]') { $Types++ }
+        if ($Password -cmatch '[a-z]') { $Types++ }
+        if ($Password -match '[0-9]') { $Types++ }
+        if ($Password -match '[^a-zA-Z0-9]') { $Types++ }
+
+        if ($Types -lt 3) {
+            throw "Password complexity failed for $($User.SamAccountName)."
         }
     }
+}
 
-    $DuplicateSam = @($Users | Group-Object SamAccountName | Where-Object Count -gt 1)
-    if ($DuplicateSam.Count -gt 0) {
-        throw "Duplicate usernames in CSV: $($DuplicateSam.Name -join ', ')"
+Write-Host "Password pre-check passed." -ForegroundColor Green
+
+# ------------------------------------------------------------
+# 7. CREATE DEPARTMENT OUs
+# ------------------------------------------------------------
+
+$DepartmentsDN = "OU=Departments,$DomainDN"
+
+$ParentOU = Get-ADOrganizationalUnit `
+    -Identity $DepartmentsDN `
+    -ErrorAction SilentlyContinue
+
+if (-not $ParentOU) {
+
+    New-ADOrganizationalUnit `
+        -Name "Departments" `
+        -Path $DomainDN `
+        -ProtectedFromAccidentalDeletion $true
+
+    Write-Host "Created OU: Departments" -ForegroundColor Green
+}
+
+$OUPaths = @{}
+
+foreach ($Department in $Departments) {
+
+    $OUDN = "OU=$Department,$DepartmentsDN"
+
+    $ExistingOU = Get-ADOrganizationalUnit `
+        -Identity $OUDN `
+        -ErrorAction SilentlyContinue
+
+    if (-not $ExistingOU) {
+
+        New-ADOrganizationalUnit `
+            -Name $Department `
+            -Path $DepartmentsDN `
+            -ProtectedFromAccidentalDeletion $true
+
+        Write-Host "Created OU: $Department" -ForegroundColor Green
+    }
+    else {
+
+        Write-Host "OU already exists: $Department" -ForegroundColor Yellow
     }
 
-    # Check the domain's actual minimum password length before making changes.
-    $PasswordPolicy = Get-ADDefaultDomainPasswordPolicy -ErrorAction Stop
-    $TooShort = @($Users | Where-Object { $_.InitialPassword.Length -lt $PasswordPolicy.MinPasswordLength })
-    if ($TooShort.Count -gt 0) {
-        $Names = ($TooShort | ForEach-Object { "$($_.SamAccountName) ($($_.InitialPassword.Length) characters)" }) -join ', '
-        throw "Domain minimum password length is $($PasswordPolicy.MinPasswordLength). These supplied test passwords are too short: $Names. Do not weaken policy just to bypass this check."
+    $OUPaths[$Department] = $OUDN
+}
+
+# ------------------------------------------------------------
+# 8. MIGRATE TWO OLD TEST USERNAMES IF NECESSARY
+# ------------------------------------------------------------
+
+$LegacyMappings = @(
+    [PSCustomObject]@{
+        Old = "vieira.marcelo"
+        New = "marcelo.vieira"
+    },
+    [PSCustomObject]@{
+        Old = "pe.pe"
+        New = "pepe"
+    }
+)
+
+foreach ($Mapping in $LegacyMappings) {
+
+    $OldUser = Get-ADUser `
+        -Identity $Mapping.Old `
+        -ErrorAction SilentlyContinue
+
+    $NewUser = Get-ADUser `
+        -Identity $Mapping.New `
+        -ErrorAction SilentlyContinue
+
+    if ($OldUser -and $NewUser) {
+        throw "Both $($Mapping.Old) and $($Mapping.New) exist. Review them manually."
     }
 
-    # Confirm that no requested UPN is already assigned to a different account.
-    foreach ($User in $Users) {
-        $UPN = "$($User.SamAccountName)@$($Domain.DNSRoot)"
-        $UPNOwner = Get-ADUser -LDAPFilter "(userPrincipalName=$UPN)" -Properties SamAccountName -ErrorAction SilentlyContinue
-        if ($UPNOwner -and $UPNOwner.SamAccountName -ne $User.SamAccountName) {
-            throw "UPN $UPN already belongs to another account ($($UPNOwner.SamAccountName))."
-        }
+    if ($OldUser -and -not $NewUser) {
+
+        Set-ADUser `
+            -Identity $OldUser `
+            -SamAccountName $Mapping.New `
+            -UserPrincipalName "$($Mapping.New)@$DomainDNS"
+
+        Write-Host "Renamed old test account $($Mapping.Old) to $($Mapping.New)." -ForegroundColor Yellow
     }
+}
 
-    Write-Host "Pre-checks passed for $($Users.Count) users in $($Domain.DNSRoot)." -ForegroundColor Green
-    Write-Host "Domain minimum password length: $($PasswordPolicy.MinPasswordLength)" -ForegroundColor Cyan
-    Write-Host 'The CSV contains plain-text lab passwords. Do not commit it to GitHub.' -ForegroundColor Yellow
-    Write-Host 'Existing matching accounts will be moved/updated and their passwords reset from the CSV.' -ForegroundColor Yellow
+# ------------------------------------------------------------
+# 9. CREATE OR UPDATE USERS
+# ------------------------------------------------------------
 
-    # Create the six department OUs under the domain root if they do not exist.
-    $BaseDN = $Domain.DistinguishedName
-    $OUMap = @{}
+$Results = @()
 
-    foreach ($Department in $AllowedDepartments) {
-        $ExistingOU = Get-ADOrganizationalUnit `
-            -LDAPFilter "(ou=$Department)" `
-            -SearchBase $BaseDN `
-            -SearchScope OneLevel `
+foreach ($User in $Users) {
+
+    $FirstName = $User.FirstName.Trim()
+    $LastName = $User.LastName.Trim()
+    $FullName = $User.FullName.Trim()
+    $Sam = $User.SamAccountName.Trim()
+    $Department = $User.Department.Trim()
+    $Title = $User.JobTitle.Trim()
+    $UPN = "$Sam@$DomainDNS"
+    $TargetOU = $OUPaths[$Department]
+
+    $SecurePassword = ConvertTo-SecureString `
+        -String $User.InitialPassword `
+        -AsPlainText `
+        -Force
+
+    try {
+
+        $ExistingUser = Get-ADUser `
+            -Identity $Sam `
+            -Properties Name, DistinguishedName `
             -ErrorAction SilentlyContinue
 
-        if ($ExistingOU) {
-            $OU = $ExistingOU | Select-Object -First 1
-            Write-Host "OU already exists: $Department" -ForegroundColor DarkYellow
-        }
-        else {
-            $OU = New-ADOrganizationalUnit `
-                -Name $Department `
-                -Path $BaseDN `
-                -ProtectedFromAccidentalDeletion $true `
-                -PassThru `
-                -ErrorAction Stop
-            Write-Host "Created OU: $Department" -ForegroundColor Green
-        }
-
-        $OUMap[$Department] = $OU.DistinguishedName
-    }
-
-    # Create new users or align existing lab accounts with the CSV records.
-    $Results = foreach ($User in $Users) {
-        $Sam = $User.SamAccountName
-        $UPN = "$Sam@$($Domain.DNSRoot)"
-        $TargetOU = $OUMap[$User.Department]
-        $SecurePassword = ConvertTo-SecureString -String $User.InitialPassword -AsPlainText -Force
-        $ExistingUser = Get-ADUser -Identity $Sam -Properties DistinguishedName -ErrorAction SilentlyContinue
-
         if ($ExistingUser) {
-            # Move an existing lab account to the requested department OU if needed.
-            if ($ExistingUser.DistinguishedName -notlike "*,$TargetOU") {
-                Move-ADObject -Identity $ExistingUser.DistinguishedName -TargetPath $TargetOU -ErrorAction Stop
+
+            # Reset an existing lab user's password when configured
+            if ($ResetExistingPasswords) {
+
+                Set-ADAccountPassword `
+                    -Identity $ExistingUser `
+                    -Reset `
+                    -NewPassword $SecurePassword `
+                    -ErrorAction Stop
             }
 
-            $SetParams = @{
-                Identity = $Sam
-                GivenName = $User.GivenName
-                DisplayName = $User.FullName
-                Department = $User.Department
-                Title = $User.Title
-                UserPrincipalName = $UPN
-                ErrorAction = 'Stop'
+            # Update account attributes
+            $SetParameters = @{
+                Identity              = $ExistingUser
+                GivenName             = $FirstName
+                DisplayName           = $FullName
+                SamAccountName        = $Sam
+                UserPrincipalName     = $UPN
+                Department            = $Department
+                Title                 = $Title
+                Description           = "NetLab test account - PowerShell automation"
+                ChangePasswordAtLogon = $true
             }
 
-            if ([string]::IsNullOrWhiteSpace([string]$User.Surname)) {
-                Set-ADUser @SetParams -Clear 'sn'
+            if ($LastName) {
+                $SetParameters.Surname = $LastName
             }
             else {
-                Set-ADUser @SetParams -Surname $User.Surname
+                $SetParameters.Clear = @("sn")
             }
 
-            # This lab intentionally resets existing accounts to the CSV test password.
-            Set-ADAccountPassword -Identity $Sam -Reset -NewPassword $SecurePassword -ErrorAction Stop
-            Enable-ADAccount -Identity $Sam -ErrorAction Stop
-            Set-ADUser -Identity $Sam -ChangePasswordAtLogon $false -PasswordNeverExpires $false -ErrorAction Stop
+            Set-ADUser @SetParameters -ErrorAction Stop
 
-            [PSCustomObject]@{ Name = $User.FullName; Username = $Sam; Department = $User.Department; Action = 'Updated and password reset' }
+            # Update the object name if necessary
+            $UpdatedUser = Get-ADUser -Identity $Sam -Properties DistinguishedName
+
+            if ($UpdatedUser.Name -ne $FullName) {
+
+                Rename-ADObject `
+                    -Identity $UpdatedUser.DistinguishedName `
+                    -NewName $FullName `
+                    -ErrorAction Stop
+            }
+
+            # Move account to the correct department OU
+            $UpdatedUser = Get-ADUser -Identity $Sam -Properties DistinguishedName
+
+            $CurrentParent = $UpdatedUser.DistinguishedName.Substring(
+                $UpdatedUser.DistinguishedName.IndexOf(",") + 1
+            )
+
+            if ($CurrentParent -ne $TargetOU) {
+
+                Move-ADObject `
+                    -Identity $UpdatedUser.DistinguishedName `
+                    -TargetPath $TargetOU `
+                    -ErrorAction Stop
+            }
+
+            Enable-ADAccount -Identity $Sam -ErrorAction Stop
+
+            if ($ResetExistingPasswords) {
+                $Action = "Updated existing user and reset password"
+            }
+            else {
+                $Action = "Updated existing user; password unchanged"
+            }
+
+            $Status = "Updated"
+
         }
         else {
-            $NewParams = @{
-                Name = $User.FullName
-                GivenName = $User.GivenName
-                DisplayName = $User.FullName
-                SamAccountName = $Sam
-                UserPrincipalName = $UPN
-                Department = $User.Department
-                Title = $User.Title
-                Path = $TargetOU
-                AccountPassword = $SecurePassword
-                Enabled = $true
-                ChangePasswordAtLogon = $false
-                PasswordNeverExpires = $false
-                ErrorAction = 'Stop'
+
+            # Create a new AD user
+            $NewUserParameters = @{
+                Name                  = $FullName
+                DisplayName           = $FullName
+                GivenName             = $FirstName
+                SamAccountName        = $Sam
+                UserPrincipalName     = $UPN
+                Department            = $Department
+                Title                 = $Title
+                Description           = "NetLab test account - PowerShell automation"
+                Path                  = $TargetOU
+                AccountPassword       = $SecurePassword
+                Enabled               = $true
+                ChangePasswordAtLogon = $true
             }
 
-            if (-not [string]::IsNullOrWhiteSpace([string]$User.Surname)) {
-                $NewParams.Surname = $User.Surname
+            if ($LastName) {
+                $NewUserParameters.Surname = $LastName
             }
 
-            New-ADUser @NewParams
-            [PSCustomObject]@{ Name = $User.FullName; Username = $Sam; Department = $User.Department; Action = 'Created' }
+            New-ADUser @NewUserParameters -ErrorAction Stop
+
+            $Action = "Created new user"
+            $Status = "Created"
         }
+
+        Write-Host "SUCCESS: $FullName [$Department]" -ForegroundColor Green
+
+    }
+    catch {
+
+        $Action = "Failed"
+        $Status = "Failed"
+
+        Write-Host "ERROR: $Sam - $($_.Exception.Message)" -ForegroundColor Red
     }
 
-    Write-Host "`nUSER PROVISIONING RESULTS" -ForegroundColor Green
-    $Results | Sort-Object Department, Username | Format-Table -AutoSize
-
-    Write-Host "`nDEPARTMENT COUNTS" -ForegroundColor Cyan
-    $DepartmentSummary = foreach ($Department in $AllowedDepartments) {
-        $Count = @(Get-ADUser -SearchBase $OUMap[$Department] -SearchScope OneLevel -Filter *).Count
-        [PSCustomObject]@{ Department = $Department; UserCount = $Count }
+    # Record results WITHOUT passwords
+    $Results += [PSCustomObject]@{
+        Status         = $Status
+        Action         = $Action
+        FullName       = $FullName
+        SamAccountName = $Sam
+        Department     = $Department
+        JobTitle       = $Title
+        UPN            = $UPN
     }
-    $DepartmentSummary | Format-Table -AutoSize
+}
 
-    Write-Host 'Provisioning completed. No passwords were written to the console or a log.' -ForegroundColor Green
-}
-catch {
-    Write-Error $_
-    throw
-}
+# ------------------------------------------------------------
+# 10. EXPORT CREATION REPORT
+# ------------------------------------------------------------
+
+$Results |
+Export-Csv `
+    -Path $ReportPath `
+    -NoTypeInformation `
+    -Encoding UTF8
+
+# ------------------------------------------------------------
+# 11. FINAL SUMMARY
+# ------------------------------------------------------------
+
+$Created = @($Results | Where-Object Status -eq "Created").Count
+$Updated = @($Results | Where-Object Status -eq "Updated").Count
+$Failed = @($Results | Where-Object Status -eq "Failed").Count
+
+Write-Host "`n======================================" -ForegroundColor Cyan
+Write-Host "       USER CREATION SUMMARY" -ForegroundColor Cyan
+Write-Host "======================================" -ForegroundColor Cyan
+
+Write-Host "Domain       : $DomainDNS"
+Write-Host "Total users  : $($Users.Count)"
+Write-Host "Created      : $Created" -ForegroundColor Green
+Write-Host "Updated      : $Updated" -ForegroundColor Yellow
+Write-Host "Failed       : $Failed" -ForegroundColor Red
+
+Write-Host "`nReport saved to:"
+Write-Host $ReportPath
+
+Write-Host "`nACTIVE DIRECTORY AUTOMATION FINISHED." -ForegroundColor Cyan
 ```
 <img width="1917" height="782" alt="image" src="https://github.com/user-attachments/assets/4f64b70a-992c-4d09-9278-ac8f3a3278fb" />
 
@@ -261,6 +524,13 @@ In this
 
 
 ----
+
+
+## Automate PowerShell
+
+
+In this I was input my powershell script into please you can download:
+
 
 
 
