@@ -516,7 +516,7 @@ So in this I have script name `Create-Users.ps1`:
 
 
 
-In this 
+In this you can use this or can use my script below.
 
 
 
@@ -577,25 +577,100 @@ Type:
 CREATE
 ```
 
+<img width="766" height="872" alt="image" src="https://github.com/user-attachments/assets/2c6dfcf4-bfde-4d99-8257-b583af97661b" />
+
+
+
+<img width="1445" height="882" alt="image" src="https://github.com/user-attachments/assets/1c5d572b-2efe-476a-8206-6ecf0c980787" />
+
+
+
+Now we got successful.
+
+
+Then fix this:
+
+```ps1
+Import-Module ActiveDirectory
+
+# Get the domain distinguished name again
+$BaseDN = (Get-ADDomain -ErrorAction Stop).DistinguishedName
+
+# Verify domain DN
+Write-Host "Domain DN: $BaseDN" -ForegroundColor Cyan
+
+# Department list
+$Departments = @(
+    "HR",
+    "IT",
+    "Compliance",
+    "Finance",
+    "Marketing",
+    "Sales"
+)
+
+# Count users in each department OU
+$DepartmentCounts = foreach ($Department in $Departments) {
+
+    $OUDN = "OU=$Department,$BaseDN"
+
+    $OU = Get-ADOrganizationalUnit `
+        -Identity $OUDN `
+        -ErrorAction SilentlyContinue
+
+    if ($OU) {
+
+        $Count = @(
+            Get-ADUser `
+                -SearchBase $OU.DistinguishedName `
+                -SearchScope OneLevel `
+                -Filter *
+        ).Count
+    }
+    else {
+        $Count = 0
+    }
+
+    [PSCustomObject]@{
+        Department = $Department
+        UserCount  = $Count
+    }
+}
+
+# Display results
+$DepartmentCounts | Format-Table -AutoSize
+```
+
+<img width="755" height="816" alt="image" src="https://github.com/user-attachments/assets/cde14c87-6cf4-4603-8317-449ddd73d7c4" />
+
+
+Now we got successful.
+
+
+------------
+
+
+## Verify all 18 users
+
+```ps1
+Get-ADUser -Filter * `
+    -SearchBase (Get-ADDomain).DistinguishedName `
+    -SearchScope Subtree `
+    -Properties Department, Title |
+Where-Object Department -in @(
+    "HR", "IT", "Compliance",
+    "Finance", "Marketing", "Sales"
+) |
+Select-Object Name, SamAccountName, Department, Title, Enabled |
+Format-Table -AutoSize
+```
+
+<img width="595" height="495" alt="image" src="https://github.com/user-attachments/assets/07851691-61ad-42db-9126-14e45ede88e5" />
 
 
 
 
+Now we got successful all.
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+-----
