@@ -170,88 +170,43 @@ netlab.com
 
 
 
+## Global and Domain Local Security Groups
 
+### Global Security Groups - Domain Local Security Groups
 
 
+<img width="1236" height="2024" alt="image" src="https://github.com/user-attachments/assets/dee57118-0749-4f02-99ec-1d6bf541b17f" />
 
 
 
+### **Global Security Groups**
 
+| Group Name      | Members                        | Scope  | Type     |
+| --------------- | ------------------------------ | ------ | -------- |
+| `GG_HR`         | Raphael Varane, Pepe           | Global | Security |
+| `GG_IT`         | Cristiano Ronaldo, Gareth Bale | Global | Security |
+| `GG_Finance`    | Luka Modric, Dani Carvajal     | Global | Security |
+| `GG_Compliance` | Casemiro, Karim Benzema        | Global | Security |
+| `GG_Marketing`  | Lucas Vazquez, Kylian Mbappe   | Global | Security |
+| `GG_Sales`      | Yan Diomande, James Rodriguez  | Global | Security |
+| `GG_General`    | All 12 employees               | Global | Security |
+| `GG_Management` | All 6 managers                 | Global | Security |
 
+### **Domain Local Security Groups**
 
+| Group Name             | Members (Nested Global Group) | Scope        | Type     |
+| ---------------------- | ----------------------------- | ------------ | -------- |
+| `DL_HR_Modify`         | `GG_HR`                       | Domain Local | Security |
+| `DL_IT_Modify`         | `GG_IT`                       | Domain Local | Security |
+| `DL_Finance_Modify`    | `GG_Finance`                  | Domain Local | Security |
+| `DL_Compliance_Modify` | `GG_Compliance`               | Domain Local | Security |
+| `DL_Marketing_Modify`  | `GG_Marketing`                | Domain Local | Security |
+| `DL_Sales_Modify`      | `GG_Sales`                    | Domain Local | Security |
+| `DL_General_Modify`    | `GG_General`                  | Domain Local | Security |
+| `DL_Management_Modify` | `GG_Management`               | Domain Local | Security |
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+--------
 
