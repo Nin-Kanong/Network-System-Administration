@@ -9,20 +9,45 @@
 ```
 netlab.com
 │
-└── NETLAB COMPANY
-    │
-    ├── Staff
-    │   ├── Compliance
-    │   ├── Finance
-    │   ├── HR
-    │   ├── IT
-    │   ├── Marketing
-    │   └── Sales
-    │
-    └── Groups
-        ├── Global Groups
-        └── Domain Local Groups
-
+├── Builtin
+├── Computers
+├── Domain Controllers
+├── ForeignSecurityPrincipals
+├── Managed Service Accounts
+│
+├── NetLab Company
+│   │
+│   ├── Staff
+│   │   ├── Compliance
+│   │   ├── Finance
+│   │   ├── HR
+│   │   ├── IT
+│   │   ├── Marketing
+│   │   └── Sales
+│   │
+│   └── Groups
+│       │
+│       ├── Global Groups
+│       │   ├── GG_HR
+│       │   ├── GG_IT
+│       │   ├── GG_Finance
+│       │   ├── GG_Compliance
+│       │   ├── GG_Marketing
+│       │   ├── GG_Sales
+│       │   ├── GG_General
+│       │   └── GG_Management
+│       │
+│       └── Domain Local Groups
+│           ├── DL_HR_Modify
+│           ├── DL_IT_Modify
+│           ├── DL_Finance_Modify
+│           ├── DL_Compliance_Modify
+│           ├── DL_Marketing_Modify
+│           ├── DL_Sales_Modify
+│           ├── DL_General_Modify
+│           └── DL_Management_Modify
+│
+└── Users
 ```
 
 
@@ -108,7 +133,81 @@ Write-Host "Group OU structure ready." -ForegroundColor Green
 ## Create all 16 security groups and memberships
 
 
-In this download my script:
+In this download my script: https://github.com/Nin-Kanong/Network-System-Administration/blob/main/16.%20PowerShell%20Administration%20and%20Automation/04.%20Active%20Directory%20Automation/04.%20Create-Groups/Create-Groups.ps1
+
+
+
+Then execute it:
+```ps1
+& "$env:USERPROFILE\Desktop\Create-Groups.ps1"
+```
+
+
+----------
+
+
+
+## Create the two group OUs
+
+```ps1
+# ==========================================
+# CREATE GLOBAL AND DOMAIN LOCAL GROUP OUs
+# ==========================================
+
+Import-Module ActiveDirectory -ErrorAction Stop
+
+$BaseDN = (Get-ADDomain).DistinguishedName
+$CompanyDN = "OU=NetLab Company,$BaseDN"
+$GroupsDN = "OU=Groups,$CompanyDN"
+
+# Verify existing Groups OU
+$GroupsOU = Get-ADOrganizationalUnit `
+    -Identity $GroupsDN `
+    -ErrorAction Stop
+
+# Create two child OUs
+foreach ($Name in @("Global Groups", "Domain Local Groups")) {
+
+    $Existing = @(
+        Get-ADOrganizationalUnit `
+            -Filter "Name -eq '$Name'" `
+            -SearchBase $GroupsOU.DistinguishedName `
+            -SearchScope OneLevel
+    )
+
+    if ($Existing.Count -eq 0) {
+
+        New-ADOrganizationalUnit `
+            -Name $Name `
+            -Path $GroupsOU.DistinguishedName `
+            -ProtectedFromAccidentalDeletion $true `
+            -ErrorAction Stop
+
+        Write-Host "Created: $Name" -ForegroundColor Green
+    }
+    else {
+        Write-Host "Already exists: $Name" -ForegroundColor Yellow
+    }
+}
+
+Write-Host "`nGroup containers are ready." -ForegroundColor Green
+```
+
+<img width="1115" height="881" alt="image" src="https://github.com/user-attachments/assets/46763282-252b-43e3-a373-025044594ddf" />
+
+
+
+---
+
+
+## Create all 16 groups and assign memberships
+
+
+In this save script as:
+
+```
+Create-Groups.ps1
+```
 
 
 
@@ -131,12 +230,7 @@ In this download my script:
 
 
 
-
-
-
-
-
-
+& "$env:USERPROFILE\Desktop\Create-Groups.ps1"
 
 
 
