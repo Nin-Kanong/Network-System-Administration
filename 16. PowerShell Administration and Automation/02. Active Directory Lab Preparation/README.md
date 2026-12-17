@@ -131,26 +131,31 @@ netlab.com
 
 ### **Complete account summary**
 
-| Department | Full Name         | Username            | Job Title |
-| ---------- | ----------------- | ------------------- | --------- |
-| HR         | Sergio Ramos      | `sergio.ramos`      | Manager   |
-| HR         | Raphael Varane    | `raphael.varane`    | Employee  |
-| HR         | Pepe              | `pepe`              | Employee  |
-| IT         | Marcelo Vieira    | `marcelo.vieira`    | Manager   |
-| IT         | Cristiano Ronaldo | `cristiano.ronaldo` | Employee  |
-| IT         | Gareth Bale       | `gareth.bale`       | Employee  |
-| Compliance | Keylor Navas      | `keylor.navas`      | Manager   |
-| Compliance | Casemiro          | `casemiro`          | Employee  |
-| Compliance | Karim Benzema     | `karim.benzema`     | Employee  |
-| Finance    | Toni Kroos        | `toni.kroos`        | Manager   |
-| Finance    | Luka Modric       | `luka.modric`       | Employee  |
-| Finance    | Dani Carvajal     | `dani.carvajal`     | Employee  |
-| Marketing  | Mesut Ozil        | `mesut.ozil`        | Manager   |
-| Marketing  | Lucas Vazquez     | `lucas.vazquez`     | Employee  |
-| Marketing  | Kylian Mbappe     | `kylian.mbappe`     | Employee  |
-| Sales      | Zinedine Zidane   | `zinedine.zidane`   | Manager   |
-| Sales      | Yan Diomande      | `yan.diomande`      | Employee  |
-| Sales      | James Rodriguez   | `james.rodriguez`   | Employee  |
+
+| Department | Full Name         | Username            | Job Title | Initial Password |
+| ---------- | ----------------- | ------------------- | --------- | ---------------- |
+| HR         | Sergio Ramos      | `sergio.ramos`      | Manager   | `@R44m00s!`      |
+| HR         | Raphael Varane    | `raphael.varane`    | Employee  | `@V4r4n3!`       |
+| HR         | Pepe              | `pepe`              | Employee  | `@p33p33`        |
+| IT         | Marcelo Vieira    | `marcelo.vieira`    | Manager   | `@M4rc310`       |
+| IT         | Cristiano Ronaldo | `cristiano.ronaldo` | Employee  | `@R0n41d0`       |
+| IT         | Gareth Bale       | `gareth.bale`       | Employee  | `@B44l33!`       |
+| Compliance | Keylor Navas      | `keylor.navas`      | Manager   | `@N44v44s!`      |
+| Compliance | Casemiro          | `casemiro`          | Employee  | `@C4s3m1r0!`     |
+| Compliance | Karim Benzema     | `karim.benzema`     | Employee  | `@B3nz3m4!`      |
+| Finance    | Toni Kroos        | `toni.kroos`        | Manager   | `@Kr00s!`        |
+| Finance    | Luka Modric       | `luka.modric`       | Employee  | `@M0dr1c!`       |
+| Finance    | Dani Carvajal     | `dani.carvajal`     | Employee  | `@C4rv4j4l!`     |
+| Marketing  | Mesut Ozil        | `mesut.ozil`        | Manager   | `@M3sut0z1l`     |
+| Marketing  | Lucas Vazquez     | `lucas.vazquez`     | Employee  | `@V4zqu3z`       |
+| Marketing  | Kylian Mbappe     | `kylian.mbappe`     | Employee  | `@Mb4pp3`        |
+| Sales      | Zinedine Zidane   | `zinedine.zidane`   | Manager   | `@Z1d4n3`        |
+| Sales      | Yan Diomande      | `yan.diomande`      | Employee  | `@D10m4nd3`      |
+| Sales      | James Rodriguez   | `james.rodriguez`   | Employee  | `@R0dr1gu3z`     |
+
+
+
+---
 
 ### **Account configuration standards**
 
