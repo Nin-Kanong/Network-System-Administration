@@ -210,27 +210,34 @@ Create-Groups.ps1
 ```
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Then excute it:
+```ps1
 & "$env:USERPROFILE\Desktop\Create-Groups.ps1"
+```
+
+<img width="1911" height="856" alt="image" src="https://github.com/user-attachments/assets/bf917662-f756-4b56-8b2a-70a5eb659b97" />
+
+
+
+<img width="1207" height="700" alt="image" src="https://github.com/user-attachments/assets/5ff49dd6-83f4-408c-bd93-4d529bfcda03" />
+
+
+-----------
+
+
+
+
+## Assign permissions to your shared folders
+
+
+Save script as `Assign-Department-Permissions.ps1`.
+
+
+
+
+
+
+
 
 
 
