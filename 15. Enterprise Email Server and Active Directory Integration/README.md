@@ -20,63 +20,10 @@ The project also covers secure external email communication, firewall protection
 
 ## Architecture Diagram
 
-```mermaid
-flowchart TB
-    subgraph INTERNET["Public Internet — Future Phase"]
-        EXT["Gmail and External Organizations"]
-        DNS["Public DNS<br/>MX • SPF • DKIM • DMARC"]
-        MXGW["Public Inbound Mail Gateway<br/>(Planned)"]
-        RELAY["Authenticated SMTP Relay<br/>(Planned)"]
-    end
+<img width="3730" height="3772" alt="image" src="https://github.com/user-attachments/assets/5f32f3bc-2636-4abd-8a96-b09ac1b0433e" />
 
-    subgraph EDGE["Perimeter Network — Planned"]
-        FW["OPNsense Firewall<br/>WAN • LAN • DMZ"]
-        VPN["WireGuard VPN Tunnel"]
-    end
 
-    subgraph LAB["Private VMware Lab — VMnet2 Host-Only<br/>192.168.10.0/24"]
-        subgraph CLIENTS["Employee Access"]
-            CLIENT["CLIENT01 • Windows 11<br/>Microsoft Outlook (Next Phase)"]
-            SOGO["SOGo Webmail<br/>Secondary Access"]
-        end
-
-        DC["DC01 • Windows Server 2025<br/>Active Directory and Internal DNS<br/>192.168.10.10"]
-
-        MAIL["MAIL01 • Debian 13<br/>Mailcow and Docker<br/>192.168.10.40<br/>mail.k4n0ng.site"]
-
-        WAZUH["Wazuh SIEM<br/>(Planned)"]
-        N8N["n8n Automation<br/>(Planned)"]
-        BACKUP["Backup and Disaster Recovery<br/>(Planned)"]
-    end
-
-    CLIENT -->|"IMAP 993 / SMTP 587"| MAIL
-    SOGO -->|"HTTPS"| MAIL
-
-    MAIL <-->|"LDAPS 636<br/>Directory Authentication and Synchronization"| DC
-
-    DC -->|"Internal DNS Resolution"| CLIENT
-    DC -->|"Internal DNS Resolution"| MAIL
-
-    MAIL -->|"Outbound Email"| FW
-    FW -->|"Authenticated SMTP Submission"| RELAY
-    RELAY --> EXT
-
-    EXT -->|"Inbound Email"| MXGW
-    DNS -.->|"Public Mail Records"| MXGW
-    MXGW -->|"Encrypted Connection"| VPN
-    VPN --> FW
-    FW -->|"Private Mail Forwarding"| MAIL
-
-    DC -.->|"Security Logs"| WAZUH
-    MAIL -.->|"Mail Server Logs"| WAZUH
-    FW -.->|"Firewall Logs"| WAZUH
-
-    WAZUH -.->|"Security Alerts"| N8N
-
-    DC -.->|"System Backup"| BACKUP
-    MAIL -.->|"Mail and Configuration Backup"| BACKUP
-    FW -.->|"Firewall Configuration Backup"| BACKUP
-```
+---
 
 ## Current Implementation
 
