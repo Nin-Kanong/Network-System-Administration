@@ -10,6 +10,8 @@
 **Internal AD Domain:** `netlab.com`  
 **Project Status:** In Progress
 
+> **Note: **`k4n0ng.site` is used for the email domain because it is the domain currently registered and owned for this project. In a production scenario, the organization could register and use `netlab.com` as its public email domain instead.
+
 ## Project Overview
 
 An enterprise-style email infrastructure project that integrates **Mailcow** with **Microsoft Active Directory** to provide centralized employee identity management and business email services.
