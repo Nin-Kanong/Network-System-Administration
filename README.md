@@ -126,8 +126,7 @@ Network Engineering & Security | System Administration | Cybersecurity
 ----
 
 
-<p align="center">
-  ក្មេងខ្ចិលធ្វើ Assignment <br>
+<p align="center">  <br>
   <img src="https://github.com/user-attachments/assets/9387a62d-d350-41e3-a52c-3aeedb0a3459" alt="Black_Cat" width="165" height="294" />
 </p>
 
